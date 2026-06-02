@@ -1,0 +1,36 @@
+{
+  "name": "@kaikno/webgl2",
+  "version": "0.1.0",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/webgl2.js"
+    }
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run check && vite build && tsc -p tsconfig.build.json",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "size": "node scripts/measure-size.js"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@vitest/browser-playwright": "^4.1.12",
+    "esbuild": "^0.27.7",
+    "eslint": "^10.17.0",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "5.9",
+    "typescript-eslint": "^8.78.0",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12"
+  }
+}
