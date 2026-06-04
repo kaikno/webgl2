@@ -1,3 +1,4 @@
+export { Transform } from './core/transform.js'
 export { Vector2, Vector3 } from './math/vector.js'
 export {
   Matrix4,
@@ -7,3 +8,4 @@ export {
   type View,
   type Pose,
 } from './math/matrix-4.js'
+export { PerspectiveCamera, OrthographicCamera, type Camera } from './cameras/camera.js'
