@@ -10,3 +10,5 @@ export {
   type Pose,
 } from './math/matrix-4.js'
 export { PerspectiveCamera, OrthographicCamera, type Camera } from './cameras/camera.js'
+export { triangle, fullscreen } from './geometries/triangle.js'
+export { plane, type PlaneOptions } from './geometries/plane.js'
