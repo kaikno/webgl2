@@ -12,3 +12,5 @@ export {
 export { PerspectiveCamera, OrthographicCamera, type Camera } from './cameras/camera.js'
 export { triangle, fullscreen } from './geometries/triangle.js'
 export { plane, type PlaneOptions } from './geometries/plane.js'
+export { box, type BoxOptions } from './geometries/box.js'
+export { sphere, type SphereOptions } from './geometries/sphere.js'
