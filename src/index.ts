@@ -1,3 +1,4 @@
+export { Geometry } from './core/geometry.js'
 export type { Attribute, VertexData, Primitive } from './core/vertex-data.js'
 export { Transform } from './core/transform.js'
 export { Vector2, Vector3 } from './math/vector.js'
