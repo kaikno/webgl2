@@ -1,6 +1,13 @@
 export { Geometry } from './core/geometry.js'
 export type { Attribute, VertexData, Primitive } from './core/vertex-data.js'
 export { Transform } from './core/transform.js'
+export {
+  Texture,
+  type Source,
+  type TextureOptions,
+  type Pixels,
+  type Dimensions,
+} from './core/texture.js'
 export { Vector2, Vector3 } from './math/vector.js'
 export {
   Matrix4,
