@@ -8,6 +8,7 @@ export {
   type Pixels,
   type Dimensions,
 } from './core/texture.js'
+export { RenderTarget, type TargetOptions } from './core/render-target.js'
 export { Vector2, Vector3 } from './math/vector.js'
 export {
   Matrix4,
