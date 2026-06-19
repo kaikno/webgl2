@@ -1,4 +1,5 @@
 export { Program, type ProgramOptions } from './core/program.js'
+export { Mesh, type MeshOptions } from './core/mesh.js'
 export { Geometry } from './core/geometry.js'
 export type { Attribute, VertexData, Primitive } from './core/vertex-data.js'
 export { Transform } from './core/transform.js'
@@ -11,6 +12,7 @@ export {
 } from './core/texture.js'
 export { RenderTarget, type TargetOptions } from './core/render-target.js'
 export type { Uniform, Uniforms, Automatic } from './internal/uniforms.js'
+export type { RenderState } from './internal/render-state.js'
 export { Vector2, Vector3 } from './math/vector.js'
 export {
   Matrix4,
