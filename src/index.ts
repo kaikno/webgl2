@@ -1,3 +1,4 @@
+export { Renderer, type RendererOptions, type CanvasSize, type Pass } from './core/renderer.js'
 export { Program, type ProgramOptions } from './core/program.js'
 export { Mesh, type MeshOptions } from './core/mesh.js'
 export { Geometry } from './core/geometry.js'
