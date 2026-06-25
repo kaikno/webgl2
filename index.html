@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WebGL2 — Examples</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/examples/style.css" />
+  </head>
+  <body>
+    <canvas aria-label="Interactive rendering"></canvas>
+    <header>
+      <div class="brand">
+        <svg
+          viewBox="0 0 32 32"
+          width="32"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.1"
+        >
+          <path d="M2 10 16 3 30 10 16 17Z M2 16 16 23 30 16 M2 22 16 29 30 22" /></svg
+        >webgl2
+      </div>
+      <span class="section">Examples</span>
+      <div class="controls">
+        <span id="status"></span>
+        <button aria-label="Pause animation" title="Pause animation" id="toggle">
+          <svg viewBox="0 0 20 20" fill="currentColor">
+            <path d="M5 4H8V16H5ZM12 4H15V16H12Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section aria-live="polite">
+        <small id="number"></small>
+        <h1></h1>
+        <p></p>
+      </section>
+      <nav aria-label="Examples"></nav>
+    </main>
+    <script type="module" src="/examples/main.ts"></script>
+  </body>
+</html>
