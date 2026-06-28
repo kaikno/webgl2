@@ -2,6 +2,7 @@ import { distortion } from './mouse-distortion.js'
 import { basic } from './triangle.js'
 import { cube } from './rotating-box.js'
 import { rings } from './fullscreen-shader.js'
+import { particles } from './particles.js'
 
 export const gallery = [
   {
@@ -27,6 +28,14 @@ export const gallery = [
     label: 'Box',
     create: cube,
     icon: 'M12 2 21 7V17L12 22 3 17V7Z M3 7 12 12 21 7 M12 12V22',
+  },
+  {
+    id: 'particles',
+    name: 'Stardust',
+    caption: '14,000 points drawn in one call with additive blending.',
+    label: 'Particles',
+    create: particles,
+    icon: 'M6 4v1M17 3v1M3 12v1M12 12v1M21 12v1M6 20v1M17 19v1M12 6v1M11 18v1M7 10v1M16 14v1',
   },
   {
     id: 'fullscreen-shader',
