@@ -1,5 +1,7 @@
 import { distortion } from './mouse-distortion.js'
 import { basic } from './triangle.js'
+import { transition } from './image-transition.js'
+import { poster } from './textured-plane.js'
 import { cube } from './rotating-box.js'
 import { rings } from './fullscreen-shader.js'
 import { particles } from './particles.js'
@@ -30,6 +32,14 @@ export const gallery = [
     icon: 'M12 2 21 7V17L12 22 3 17V7Z M3 7 12 12 21 7 M12 12V22',
   },
   {
+    id: 'textured-plane',
+    name: 'Afterglow',
+    caption: 'A canvas texture on a waving, subdivided plane.',
+    label: 'Texture',
+    create: poster,
+    icon: 'M3 4H21V20H3Z M3 16 9 10 14 15 17 12 21 16 M16 8h.1',
+  },
+  {
     id: 'particles',
     name: 'Stardust',
     caption: '14,000 points drawn in one call with additive blending.',
@@ -44,5 +54,13 @@ export const gallery = [
     label: 'Shader',
     create: rings,
     icon: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M18 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0 M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  },
+  {
+    id: 'image-transition',
+    name: 'Daybreak',
+    caption: 'Two textures blended offscreen, then finished with film grain.',
+    label: 'Transition',
+    create: transition,
+    icon: 'M15 5V3H3V15H5 M9 9H21V21H9Z M9 15H15V9',
   },
 ]
