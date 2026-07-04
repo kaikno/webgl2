@@ -8,7 +8,7 @@ import {
   type TextureOptions,
   type Source,
   type Dimensions,
-  validate_size,
+  validate,
 } from './texture.js'
 import { RenderTarget, type TargetOptions } from './render-target.js'
 import type { VertexData } from './vertex-data.js'
@@ -68,9 +68,11 @@ export class Renderer {
     const gl = this.gl
     this.resources.check(gl)
     const ratio = size['pixel-ratio'] ?? 1
+    if (!(size.width > 0 && size.height > 0 && ratio > 0))
+      throw new RangeError('Expected positive canvas size and pixel ratio')
     const width = Math.round(size.width * ratio),
       height = Math.round(size.height * ratio)
-    validate_size({ width, height })
+    validate({ width, height })
     if (gl.canvas.width !== width) gl.canvas.width = width
     if (gl.canvas.height !== height) gl.canvas.height = height
     this.bind()
@@ -101,8 +103,11 @@ export class Renderer {
   render(objects: Mesh | readonly Mesh[], { camera, target }: Pass = {}) {
     const frame = { camera, size: this.bind(target), attachment: target?.color }
     try {
-      if ('draw' in objects) objects.draw(this.gl, frame)
-      else for (const mesh of objects) mesh.draw(this.gl, frame)
+      if ('draw' in objects) {
+        objects.draw(this.gl, frame)
+        return this
+      }
+      for (const mesh of objects) mesh.draw(this.gl, frame)
     } finally {
       this.gl.useProgram(null)
     }

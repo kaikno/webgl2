@@ -9,8 +9,7 @@ export interface RenderState {
 export function apply(gl: GL, { depth = 'write', cull = 'none', blend = 'none' }: RenderState) {
   gl.depthMask(depth === 'write')
   gl.depthFunc(gl.LESS)
-  if (depth === 'none') gl.disable(gl.DEPTH_TEST)
-  else gl.enable(gl.DEPTH_TEST)
+  gl[depth === 'none' ? 'disable' : 'enable'](gl.DEPTH_TEST)
   faces(gl, cull)
   blending(gl, blend)
 }

@@ -15,7 +15,7 @@ export interface TextureOptions {
   orientation?: 'source' | 'flip-y'
 }
 
-export function validate_size({ width, height }: Dimensions) {
+export function validate({ width, height }: Dimensions) {
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1)
     throw new RangeError('Dimensions must be positive integers')
 }
@@ -79,13 +79,14 @@ export class Texture {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, source)
       return
     }
-    validate_size(source)
+    validate(source)
     const { width, height, data } = source
     if (data && data.length !== width * height * 4)
       throw new RangeError('Expected RGBA8 pixel data')
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, data)
   }
 
+  /** @internal */
   bind(gl: GL, unit: number) {
     this.resources.check(gl)
     gl.activeTexture(gl.TEXTURE0 + unit)
@@ -93,6 +94,7 @@ export class Texture {
     gl.bindTexture(gl.TEXTURE_2D, this.handle)
   }
 
+  /** @internal */
   attach(gl: GL) {
     this.resources.check(gl)
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.handle, 0)

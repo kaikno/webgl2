@@ -279,3 +279,61 @@ describe('diagnostics and ownership', () => {
     )
   })
 })
+
+it('accepts a decoded image and updates from a playing video frame', async () => {
+  const source = document.createElement('canvas')
+  source.width = source.height = 8
+  const paint = source.getContext('2d')!
+  paint.fillStyle = '#ff0000'
+  paint.fillRect(0, 0, 8, 8)
+  const image = new Image()
+  image.src = source.toDataURL()
+  await image.decode()
+  const texture = track(renderer.texture(image))
+  const mesh = new Mesh({
+    geometry: track(renderer.geometry(fullscreen())),
+    program: track(
+      renderer.program({
+        vertex,
+        fragment: fragment
+          .replace('void main', 'uniform sampler2D image; void main')
+          .replace('vec4(1.,0.,0.,1.)', 'texture(image,vec2(.5))'),
+      }),
+    ),
+    uniforms: { image: texture },
+  })
+  renderer.render(mesh)
+  expect(pixel()).toEqual(red)
+  const video = document.createElement('video')
+  const stream = source.captureStream(10)
+  video.srcObject = stream
+  video.muted = true
+  try {
+    paint.fillStyle = '#00ff00'
+    paint.fillRect(0, 0, 8, 8)
+    await video.play()
+    texture.update(video)
+    renderer.clear().render(mesh)
+    expect(pixel()[1]).toBeGreaterThan(245)
+  } finally {
+    stream.getTracks().forEach((track) => track.stop())
+    video.srcObject = null
+  }
+})
+
+it('allows explicit control over conventional names and 32-bit indices', () => {
+  const program = track(
+    renderer.program({
+      vertex,
+      automatic: { resolution: null },
+      fragment: fragment
+        .replace('void main', 'uniform float resolution; void main')
+        .replace('1.,0.,0.,1.', 'resolution,0.,0.,1.'),
+    }),
+  )
+  const data = plane()
+  data.indices = new Uint32Array(data.indices!)
+  const geometry = track(renderer.geometry(data))
+  renderer.render(new Mesh({ geometry, program, uniforms: { resolution: 1 } }))
+  expect(pixel()).toEqual(red)
+})

@@ -14,6 +14,8 @@ export function inspect(
   attributes: Record<string, string>,
 ): Layout {
   const aliases = new Map(Object.entries(attributes).map(([field, name]) => [name, field]))
+  if (aliases.size !== Object.keys(attributes).length)
+    throw new Error('Duplicate shader attribute alias')
   const bindings: Binding[] = []
   const count = gl.getProgramParameter(program, gl.ACTIVE_ATTRIBUTES)
   for (let i = 0; i < count; i++) {

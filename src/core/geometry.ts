@@ -91,12 +91,17 @@ export class Geometry {
     return array
   }
 
+  /** @internal */
   draw(gl: GL, layout: Layout) {
     this.resources.check(gl)
     gl.bindVertexArray(this.arrays.get(layout.key) ?? this.prepare(layout))
-    if (this.indices) gl.drawElements(this.mode, this.length, this.type, 0)
-    else gl.drawArrays(this.mode, 0, this.length)
+    this.issue(gl)
     gl.bindVertexArray(null)
+  }
+
+  private issue(gl: GL) {
+    if (this.indices) return gl.drawElements(this.mode, this.length, this.type, 0)
+    gl.drawArrays(this.mode, 0, this.length)
   }
 
   dispose() {

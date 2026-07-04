@@ -1,6 +1,6 @@
 import type { GL } from '../internal/resources.js'
 import { apply, type RenderState } from '../internal/render-state.js'
-import type { Uniforms, Uniform, Frame } from '../internal/uniforms.js'
+import type { Instance, Uniform, Uniforms, Frame } from '../internal/uniforms.js'
 import type { Geometry } from './geometry.js'
 import type { Program } from './program.js'
 import { Transform } from './transform.js'
@@ -18,27 +18,25 @@ export class Mesh {
   private readonly geometry: Geometry
   private readonly program: Program
   private readonly state: RenderState
-  private readonly uniforms: Uniforms
+  private readonly instance: Instance
 
   constructor(options: MeshOptions) {
     this.geometry = options.geometry
     this.program = options.program
     this.transform = options.transform ?? new Transform()
-    this.uniforms = { ...options.uniforms }
+    this.instance = { uniforms: { ...options.uniforms }, transform: this.transform }
     this.state = { ...options.state }
   }
 
   uniform(name: string, value: Uniform) {
-    this.uniforms[name] = value
+    this.instance.uniforms[name] = value
     return this
   }
 
+  /** @internal */
   draw(gl: GL, frame: Frame) {
     apply(gl, this.state)
-    const layout = this.program.use(gl, frame, {
-      uniforms: this.uniforms,
-      transform: this.transform,
-    })
+    const layout = this.program.use(gl, frame, this.instance)
     this.geometry.draw(gl, layout)
   }
 }

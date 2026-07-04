@@ -1,5 +1,5 @@
 import { Resources, type GL } from '../internal/resources.js'
-import { Texture, type Dimensions, validate_size } from './texture.js'
+import { Texture, type Dimensions, validate } from './texture.js'
 
 export interface TargetOptions extends Dimensions {
   depth?: 'none' | 'buffer'
@@ -16,7 +16,7 @@ export class RenderTarget {
     private readonly gl: GL,
     options: TargetOptions,
   ) {
-    validate_size(options)
+    validate(options)
     this.resources = new Resources(gl)
     this.size = { width: options.width, height: options.height }
     this.frame = this.resources.own(gl.createFramebuffer(), (value) =>
@@ -65,7 +65,7 @@ export class RenderTarget {
 
   resize(size: Dimensions) {
     this.resources.check(this.gl)
-    validate_size(size)
+    validate(size)
     this.resources.initialize(() => {
       this.size = { width: size.width, height: size.height }
       this.color.update({ ...this.size, data: null })
@@ -74,6 +74,7 @@ export class RenderTarget {
     return this
   }
 
+  /** @internal */
   bind(gl: GL) {
     this.resources.check(gl)
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.frame)

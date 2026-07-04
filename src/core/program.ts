@@ -26,6 +26,7 @@ export class Program {
     )
   }
 
+  /** @internal */
   use(gl: GL, frame: Frame, instance: Instance) {
     this.resources.check(gl)
     gl.useProgram(this.handle)

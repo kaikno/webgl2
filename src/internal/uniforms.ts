@@ -23,7 +23,7 @@ export interface Instance {
 
 type Upload = (frame: Frame, instance: Instance) => void
 
-export function reflect(gl: GL, program: WebGLProgram, automatic: Automatic) {
+function resolve(automatic: Automatic) {
   const names = {
     model: 'model',
     view: 'view',
@@ -38,6 +38,11 @@ export function reflect(gl: GL, program: WebGLProgram, automatic: Automatic) {
     if (semantics.has(name)) throw new Error('Duplicate automatic uniform: ' + name)
     semantics.set(name, key)
   }
+  return semantics
+}
+
+export function reflect(gl: GL, program: WebGLProgram, automatic: Automatic) {
+  const semantics = resolve(automatic)
   const uploads: Upload[] = []
   const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS)
   let unit = 0
@@ -45,7 +50,12 @@ export function reflect(gl: GL, program: WebGLProgram, automatic: Automatic) {
     const info = gl.getActiveUniform(program, i)
     if (!info) throw new Error('Cannot inspect shader uniform')
     const location = gl.getUniformLocation(program, info.name)
-    if (location === null || info.size !== 1 || /[.[]/.test(info.name))
+    if (
+      location === null ||
+      info.size !== 1 ||
+      info.name.includes('.') ||
+      info.name.includes('[')
+    )
       throw new Error('Unsupported uniform: ' + info.name)
     const binding = new Binding(gl, location, info)
     const semantic = semantics.get(info.name)
@@ -69,26 +79,24 @@ class Binding {
     if (semantic === 'resolution')
       return ({ size }) => gl.uniform2f(location, size.width, size.height)
     const data = new Float32Array(16)
-    return ({ camera }, { transform }) => {
-      if (semantic === 'model') transform.write(data)
-      else {
-        if (!camera) throw new Error('Camera required for ' + info.name)
-        camera[semantic](data)
-      }
+    if (semantic === 'model')
+      return (_, { transform }) => gl.uniformMatrix4fv(location, false, transform.write(data))
+    return ({ camera }) => {
+      if (!camera) throw new Error('Camera required for ' + info.name)
+      camera[semantic](data)
       gl.uniformMatrix4fv(location, false, data)
     }
   }
 
   custom(unit: number): Upload {
     const {
-      gl,
       info: { type, name },
     } = this
     const upload = this.writer(unit)
     return (frame, { uniforms }) => {
       if (!Object.hasOwn(uniforms, name)) throw new Error('Missing uniform: ' + name)
       const value = uniforms[name]
-      if (type === gl.SAMPLER_2D && value === frame.attachment)
+      if (type === this.gl.SAMPLER_2D && value === frame.attachment)
         throw new Error('Cannot sample the active render target')
       upload(value)
     }
@@ -138,7 +146,7 @@ class Binding {
 
   private integer(value: Uniform) {
     const number = this.scalar(value)
-    if (!Number.isInteger(number)) this.invalid()
+    if (!Number.isInteger(number) || number < -2147483648 || number > 2147483647) this.invalid()
     return number
   }
 
@@ -148,14 +156,15 @@ class Binding {
       if (Array.isArray(value) || value instanceof Float32Array) {
         if (value.length !== length) this.invalid()
         data.set(value)
-      } else if (
+        return upload(data)
+      }
+      if (
         (length === 2 && value instanceof Vector2) ||
         (length === 3 && value instanceof Vector3) ||
         (length === 16 && value instanceof Matrix4)
-      ) {
-        value.write(data)
-      } else this.invalid()
-      upload(data)
+      )
+        return upload(value.write(data))
+      this.invalid()
     }
   }
 

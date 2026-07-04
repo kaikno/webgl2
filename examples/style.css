@@ -184,6 +184,9 @@ a[aria-current] {
   }
 }
 @media (max-width: 600px) {
+  nav a {
+    min-width: 25vw;
+  }
   .section {
     display: none;
   }

@@ -1,6 +1,6 @@
 export type GL = WebGL2RenderingContext
 
-export function require_context(gl: GL) {
+export function verify(gl: GL) {
   if (gl.isContextLost())
     throw new Error('WebGL2 context lost. Recreate resources after restoration.')
 }
@@ -8,13 +8,13 @@ export function require_context(gl: GL) {
 export class Resources {
   private releases: Array<() => void> | null = []
   constructor(private readonly context: GL) {
-    require_context(context)
+    verify(context)
   }
 
   check(gl: GL) {
     if (!this.releases) throw new Error('WebGL2 resource is disposed')
     if (gl !== this.context) throw new Error('Resource belongs to a different WebGL2 context')
-    require_context(gl)
+    verify(gl)
   }
 
   initialize<T>(create: () => T) {
