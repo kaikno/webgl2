@@ -11,6 +11,11 @@ export function segments(value: number, minimum = 1) {
   return value
 }
 
+interface Grid {
+  columns: number
+  rows: number
+}
+
 export class Surface {
   private positions: number[] = []
   private normals: number[] = []
@@ -23,8 +28,11 @@ export class Surface {
     this.coordinates.push(...uv)
   }
 
-  grid(columns: number, rows: number) {
-    const offset = this.positions.length / 3 - (columns + 1) * (rows + 1)
+  grid({ columns, rows }: Grid, sample: (u: number, v: number) => void) {
+    const offset = this.positions.length / 3
+    for (let row = 0; row <= rows; row++) {
+      for (let column = 0; column <= columns; column++) sample(column / columns, row / rows)
+    }
     for (let row = 0; row < rows; row++) {
       for (let col = 0; col < columns; col++) {
         const start = offset + row * (columns + 1) + col
