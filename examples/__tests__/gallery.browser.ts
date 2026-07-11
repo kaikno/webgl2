@@ -1,11 +1,14 @@
 import { expect, it } from 'vitest'
+
 import { Renderer } from '../../src/index.js'
 import { gallery } from '../gallery.js'
 import { Stage } from '../stage.js'
 
 const canvas = document.createElement('canvas')
 const gl = canvas.getContext('webgl2')
-if (!gl) throw new Error('Gallery tests require WebGL2')
+if (!gl) {
+  throw new Error('Gallery tests require WebGL2')
+}
 const renderer = new Renderer(gl).resize({ width: 160, height: 100 })
 const stage = new Stage(renderer)
 for (const example of gallery) {

@@ -119,7 +119,7 @@ Call `dispose()` on each geometry, program, independent texture, render target a
 - `npm run check` checks types, including examples and tests.
 - `npm run build` writes the ES module and declarations to `dist/`.
 - `npm test` runs unit tests and Chromium pixel tests, colocated in each module's `__tests__` folder. Use `npm test -- --project unit` for just the CPU tests. Set `CHROMIUM_PATH` to a Chromium executable or install one with `npx playwright install chromium` if `/usr/bin/chromium` is absent.
-- `npm run lint` runs Biome's lint, formatting and import checks. `npm run format` formats the project with Biome.
-- `npm ci` sets up Husky through the `prepare` script. Before each commit, lint-staged runs Biome on staged code and stages the formatted result. Unstaged edits stay out of the commit.
+- `npm run lint` runs Biome's lint, formatting and import checks. `npm run format` formats the project with Biome. Conditionals and loops use braces with multiline bodies. Imports are sorted by module and grouped into Node built-ins, external packages and local modules. Named imports are sorted too.
+- `npm ci` sets up Husky through the `prepare` script. Before each commit, lint-staged runs the same `npm run format` command on staged code and stages the formatted result. Unstaged edits stay out of the commit.
 - Use `npm install --save-dev <package>` for development tools. The project's `.npmrc` saves exact versions by default. Commit both the manifest and lockfile.
 - `npm run size` bundles the source with minification and checks gzip budgets of 8 KiB for the core and 20 KiB for all exports.

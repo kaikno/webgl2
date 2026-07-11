@@ -18,20 +18,24 @@ abstract class Vector<N extends 2 | 3> {
   }
 
   private combine(other: this, weight: number) {
-    for (let i = 0; i < this.components.length; i++)
+    for (let i = 0; i < this.components.length; i++) {
       this.components[i] += other.components[i] * weight
+    }
     return this
   }
 
   scale(factor: number) {
-    for (let i = 0; i < this.components.length; i++) this.components[i] *= factor
+    for (let i = 0; i < this.components.length; i++) {
+      this.components[i] *= factor
+    }
     return this
   }
 
   dot(other: this) {
     let product = 0
-    for (let i = 0; i < this.components.length; i++)
+    for (let i = 0; i < this.components.length; i++) {
       product += this.components[i] * other.components[i]
+    }
     return product
   }
 
@@ -41,14 +45,17 @@ abstract class Vector<N extends 2 | 3> {
 
   normalize() {
     const magnitude = this.length()
-    if (!magnitude) throw new RangeError('Cannot normalize a zero vector')
+    if (!magnitude) {
+      throw new RangeError('Cannot normalize a zero vector')
+    }
     return this.scale(1 / magnitude)
   }
 
   distance(other: this) {
     let sum = 0
-    for (let i = 0; i < this.components.length; i++)
+    for (let i = 0; i < this.components.length; i++) {
       sum += (this.components[i] - other.components[i]) ** 2
+    }
     return Math.sqrt(sum)
   }
 

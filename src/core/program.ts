@@ -30,7 +30,9 @@ export class Program {
   use(gl: GL, frame: Frame, instance: Instance) {
     this.resources.check(gl)
     gl.useProgram(this.handle)
-    for (const upload of this.uploads) upload(frame, instance)
+    for (const upload of this.uploads) {
+      upload(frame, instance)
+    }
     return this.layout
   }
 

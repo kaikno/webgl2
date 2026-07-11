@@ -3,7 +3,9 @@ import { gallery } from './gallery.js'
 import { type Draw, type Frame, Stage } from './stage.js'
 
 function required<T extends Element>(element: T | null): T {
-  if (!element) throw new Error('Missing gallery element')
+  if (!element) {
+    throw new Error('Missing gallery element')
+  }
   return element
 }
 
@@ -32,7 +34,9 @@ function select() {
   required(document.querySelector('#number')).textContent = `0${index + 1} / 0${gallery.length}`
   required(document.querySelector('h1')).textContent = example.name
   required(document.querySelector('p')).textContent = example.caption
-  for (const link of navigation.children) link.removeAttribute('aria-current')
+  for (const link of navigation.children) {
+    link.removeAttribute('aria-current')
+  }
   const active = navigation.children[index]
   active.setAttribute('aria-current', 'page')
   active.scrollIntoView({ inline: 'nearest', block: 'nearest' })
@@ -47,7 +51,9 @@ function resize() {
     height: frame.height,
     'pixel-ratio': Math.min(devicePixelRatio, 2),
   })
-  if (draw) paint()
+  if (draw) {
+    paint()
+  }
 }
 
 function paint() {
@@ -96,7 +102,9 @@ for (const { id, label, icon } of gallery) {
 window.addEventListener('pointermove', (event) => {
   frame.pointer[0] = event.clientX / frame.width
   frame.pointer[1] = 1 - event.clientY / frame.height
-  if (request === undefined) paint()
+  if (request === undefined) {
+    paint()
+  }
 })
 window.addEventListener('hashchange', select)
 window.addEventListener('resize', resize)
@@ -104,4 +112,6 @@ toggle.addEventListener('click', playback)
 resize()
 select()
 playback()
-if (matchMedia('(prefers-reduced-motion: reduce)').matches) playback()
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  playback()
+}

@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+
 import { type Attribute, count } from '../vertex-data.js'
 
 const position: Attribute = { size: 3, data: new Float32Array(9) }

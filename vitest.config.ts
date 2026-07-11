@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs'
+
 import { playwright } from '@vitest/browser-playwright'
 import { defineConfig } from 'vitest/config'
 

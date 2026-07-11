@@ -36,7 +36,9 @@ export class Stage {
   }
 
   dispose() {
-    for (const asset of this.assets.splice(0)) asset.dispose()
+    for (const asset of this.assets.splice(0)) {
+      asset.dispose()
+    }
   }
 }
 

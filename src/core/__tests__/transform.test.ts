@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+
 import { Transform } from '../transform.js'
 
 it('scales before rotating about X, Y, Z and translates last', () => {

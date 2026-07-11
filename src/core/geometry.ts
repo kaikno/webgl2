@@ -32,7 +32,9 @@ export class Geometry {
     for (const [name, attribute] of Object.entries(attributes)) {
       this.streams.set(name, this.stream(attribute))
     }
-    if (indices) return this.buffer(indices, this.gl.STATIC_DRAW)
+    if (indices) {
+      return this.buffer(indices, this.gl.STATIC_DRAW)
+    }
   }
 
   private stream({ size, data, usage }: Attribute): Stream {
@@ -56,7 +58,9 @@ export class Geometry {
 
   private find(name: string) {
     const stream = this.streams.get(name)
-    if (!stream) throw new Error(`Missing vertex attribute: ${name}`)
+    if (!stream) {
+      throw new Error(`Missing vertex attribute: ${name}`)
+    }
     return stream
   }
 
@@ -64,8 +68,9 @@ export class Geometry {
     const gl = this.gl
     this.resources.check(gl)
     const stream = this.find(name)
-    if (data.length !== stream.length)
+    if (data.length !== stream.length) {
       throw new RangeError(`Attribute update must preserve length: ${name}`)
+    }
     gl.bindBuffer(gl.ARRAY_BUFFER, stream.buffer)
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, data)
     gl.bindBuffer(gl.ARRAY_BUFFER, null)
@@ -74,7 +79,9 @@ export class Geometry {
 
   private prepare(layout: Layout) {
     const gl = this.gl
-    for (const { name } of layout.bindings) this.find(name)
+    for (const { name } of layout.bindings) {
+      this.find(name)
+    }
     const array = this.resources.own(gl.createVertexArray(), (value) =>
       gl.deleteVertexArray(value),
     )
@@ -86,7 +93,9 @@ export class Geometry {
       gl.vertexAttribPointer(location, size, gl.FLOAT, false, 0, 0)
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, null)
-    if (this.indices) gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.indices)
+    if (this.indices) {
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.indices)
+    }
     this.arrays.set(layout.key, array)
     return array
   }
@@ -100,7 +109,9 @@ export class Geometry {
   }
 
   private issue(gl: GL) {
-    if (this.indices) return gl.drawElements(this.mode, this.length, this.type, 0)
+    if (this.indices) {
+      return gl.drawElements(this.mode, this.length, this.type, 0)
+    }
     gl.drawArrays(this.mode, 0, this.length)
   }
 

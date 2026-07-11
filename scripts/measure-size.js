@@ -1,4 +1,5 @@
 import { gzipSync } from 'node:zlib'
+
 import { build } from 'esbuild'
 
 async function calculateBundleSize(exports, budget) {

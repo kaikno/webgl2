@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+
 import { Matrix4 } from '../matrix-4.js'
 
 it('inverts non-uniform transforms and transposes twice', () => {

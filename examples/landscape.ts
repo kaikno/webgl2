@@ -3,7 +3,9 @@ export function landscape(theme: 'dusk' | 'dawn') {
   canvas.width = 900
   canvas.height = 600
   const context = canvas.getContext('2d')
-  if (!context) throw new Error('Canvas 2D unavailable')
+  if (!context) {
+    throw new Error('Canvas 2D unavailable')
+  }
   const sky = context.createLinearGradient(0, 0, 0, 480)
   sky.addColorStop(0, theme === 'dusk' ? '#422388' : '#13528d')
   sky.addColorStop(1, theme === 'dusk' ? '#ff8140' : '#baffdc')
@@ -13,7 +15,9 @@ export function landscape(theme: 'dusk' | 'dawn') {
   context.beginPath()
   context.arc(theme === 'dusk' ? 550 : 330, 245, 95, 0, Math.PI * 2)
   context.fill()
-  for (let layer = 0; layer < 7; layer++) ridge(context, layer, theme)
+  for (let layer = 0; layer < 7; layer++) {
+    ridge(context, layer, theme)
+  }
   return canvas
 }
 

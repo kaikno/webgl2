@@ -18,7 +18,7 @@
     "check": "tsc --noEmit",
     "test": "vitest run",
     "lint": "biome check .",
-    "format": "biome format --write .",
+    "format": "biome check --write --only=style/useBlockStatements --only=assist/source/organizeImports",
     "size": "node scripts/measure-size.js",
     "prepare": "husky"
   },
@@ -36,7 +36,7 @@
   },
   "lint-staged": {
     "*.{js,cjs,mjs,jsx,ts,cts,mts,tsx,json,jsonc,css,html}": [
-      "biome format --write --no-errors-on-unmatched"
+      "npm run format -- --no-errors-on-unmatched"
     ]
   }
 }

@@ -16,8 +16,9 @@ export interface TextureOptions {
 }
 
 export function validate({ width, height }: Dimensions) {
-  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1)
+  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1) {
     throw new RangeError('Dimensions must be positive integers')
+  }
 }
 
 export class Texture {
@@ -65,7 +66,9 @@ export class Texture {
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, this.options.orientation === 'flip-y')
     try {
       this.upload(source)
-      if (this.options.filter === 'mipmap') gl.generateMipmap(gl.TEXTURE_2D)
+      if (this.options.filter === 'mipmap') {
+        gl.generateMipmap(gl.TEXTURE_2D)
+      }
     } finally {
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
       gl.bindTexture(gl.TEXTURE_2D, null)
@@ -81,8 +84,9 @@ export class Texture {
     }
     validate(source)
     const { width, height, data } = source
-    if (data && data.length !== width * height * 4)
+    if (data && data.length !== width * height * 4) {
       throw new RangeError('Expected RGBA8 pixel data')
+    }
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, data)
   }
 

@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+
 import { Vector2, Vector3 } from '../vector.js'
 
 it('performs arithmetic in place and copies on write', () => {

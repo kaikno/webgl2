@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+
 import { OrthographicCamera, PerspectiveCamera } from '../camera.js'
 
 const lens = { fov: Math.PI / 2, aspect: 2, near: 1, far: 10 }

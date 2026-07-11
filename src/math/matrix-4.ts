@@ -49,7 +49,9 @@ export class Matrix4 {
     for (let i = 0; i < 16; i++) {
       const row = i % 4,
         column = i - row
-      for (let k = 0; k < 4; k++) product[i] += this.data[row + k * 4] * other.data[column + k]
+      for (let k = 0; k < 4; k++) {
+        product[i] += this.data[row + k * 4] * other.data[column + k]
+      }
     }
     this.data.set(product)
     return this
@@ -74,8 +76,12 @@ export class Matrix4 {
         col < 4 ? this.data[row + 4 * col] : Number(col - 4 === row),
       ),
     )
-    for (let i = 0; i < 4; i++) eliminate(rows, i)
-    for (let i = 0; i < 16; i++) this.data[i] = rows[i % 4][4 + Math.floor(i / 4)]
+    for (let i = 0; i < 4; i++) {
+      eliminate(rows, i)
+    }
+    for (let i = 0; i < 16; i++) {
+      this.data[i] = rows[i % 4][4 + Math.floor(i / 4)]
+    }
     return this
   }
 
@@ -86,7 +92,9 @@ export class Matrix4 {
   }
 
   scale(factors: Coordinates) {
-    for (let i = 0; i < 12; i++) this.data[i] *= factors[Math.floor(i / 4)]
+    for (let i = 0; i < 12; i++) {
+      this.data[i] *= factors[Math.floor(i / 4)]
+    }
     return this
   }
 
@@ -127,8 +135,9 @@ export class Matrix4 {
     if (
       ![fov, aspect, near, far].every(Number.isFinite) ||
       !(aspect > 0 && fov > 0 && fov < Math.PI && near > 0 && near < far)
-    )
+    ) {
       throw new RangeError('Invalid perspective frustum')
+    }
     const f = 1 / Math.tan(fov / 2)
     const m = this.identity().data
     m[0] = f / aspect
@@ -144,8 +153,9 @@ export class Matrix4 {
     if (
       ![left, right, bottom, top, near, far].every(Number.isFinite) ||
       !(right > left && top > bottom && far > near)
-    )
+    ) {
       throw new RangeError('Invalid orthographic bounds')
+    }
     const m = this.identity().data
     m[0] = 2 / (right - left)
     m[5] = 2 / (top - bottom)
@@ -176,7 +186,9 @@ export class Matrix4 {
 function eliminate(rows: number[][], column: number) {
   let pivot = column
   for (let row = column + 1; row < 4; row++) {
-    if (Math.abs(rows[row][column]) > Math.abs(rows[pivot][column])) pivot = row
+    if (Math.abs(rows[row][column]) > Math.abs(rows[pivot][column])) {
+      pivot = row
+    }
   }
   const divisor = rows[pivot][column]
   if (!divisor) {
@@ -186,8 +198,12 @@ function eliminate(rows: number[][], column: number) {
   rows[pivot] = rows[column]
   rows[column] = normalized
   for (let i = 0; i < 4; i++) {
-    if (i === column) continue
+    if (i === column) {
+      continue
+    }
     const factor = rows[i][column]
-    for (let j = 0; j < 8; j++) rows[i][j] -= normalized[j] * factor
+    for (let j = 0; j < 8; j++) {
+      rows[i][j] -= normalized[j] * factor
+    }
   }
 }

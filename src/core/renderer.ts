@@ -38,7 +38,9 @@ export class Renderer {
             antialias: options.antialias === 'multisample',
           })
         : source
-    if (!gl) throw new Error('WebGL2 is unavailable')
+    if (!gl) {
+      throw new Error('WebGL2 is unavailable')
+    }
     this.gl = gl
     this.resources = new Resources(gl)
     this.background = options.background ?? [0, 0, 0, 0]
@@ -68,13 +70,18 @@ export class Renderer {
     const gl = this.gl
     this.resources.check(gl)
     const ratio = size['pixel-ratio'] ?? 1
-    if (!(size.width > 0 && size.height > 0 && ratio > 0))
+    if (!(size.width > 0 && size.height > 0 && ratio > 0)) {
       throw new RangeError('Expected positive canvas size and pixel ratio')
+    }
     const width = Math.round(size.width * ratio),
       height = Math.round(size.height * ratio)
     validate({ width, height })
-    if (gl.canvas.width !== width) gl.canvas.width = width
-    if (gl.canvas.height !== height) gl.canvas.height = height
+    if (gl.canvas.width !== width) {
+      gl.canvas.width = width
+    }
+    if (gl.canvas.height !== height) {
+      gl.canvas.height = height
+    }
     this.bind()
     return this
   }
@@ -82,7 +89,9 @@ export class Renderer {
   private bind(target?: RenderTarget) {
     const gl = this.gl
     this.resources.check(gl)
-    if (target) return target.bind(gl)
+    if (target) {
+      return target.bind(gl)
+    }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     const width = gl.drawingBufferWidth,
       height = gl.drawingBufferHeight
@@ -107,7 +116,9 @@ export class Renderer {
         objects.draw(this.gl, frame)
         return this
       }
-      for (const mesh of objects) mesh.draw(this.gl, frame)
+      for (const mesh of objects) {
+        mesh.draw(this.gl, frame)
+      }
     } finally {
       this.gl.useProgram(null)
     }

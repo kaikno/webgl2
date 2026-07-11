@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
 import {
   box,
   fullscreen,
@@ -15,7 +16,9 @@ import {
 
 function context() {
   const gl = document.createElement('canvas').getContext('webgl2', { antialias: false })
-  if (!gl) throw new Error('Tests require WebGL2')
+  if (!gl) {
+    throw new Error('Tests require WebGL2')
+  }
   return gl
 }
 
@@ -31,7 +34,9 @@ beforeEach(() => {
   renderer.resize({ width: 16, height: 16, 'pixel-ratio': 2 }).clear()
 })
 afterEach(() => {
-  for (const resource of resources.splice(0).reverse()) resource.dispose()
+  for (const resource of resources.splice(0).reverse()) {
+    resource.dispose()
+  }
   expect(gl.getError()).toBe(gl.NO_ERROR)
 })
 
@@ -284,7 +289,9 @@ it('accepts a decoded image and updates from a playing video frame', async () =>
   const source = document.createElement('canvas')
   source.width = source.height = 8
   const paint = source.getContext('2d')
-  if (!paint) throw new Error('Missing canvas 2D context')
+  if (!paint) {
+    throw new Error('Missing canvas 2D context')
+  }
   paint.fillStyle = '#ff0000'
   paint.fillRect(0, 0, 8, 8)
   const image = new Image()
@@ -317,7 +324,9 @@ it('accepts a decoded image and updates from a playing video frame', async () =>
     renderer.clear().render(mesh)
     expect(pixel()[1]).toBeGreaterThan(245)
   } finally {
-    for (const track of stream.getTracks()) track.stop()
+    for (const track of stream.getTracks()) {
+      track.stop()
+    }
     video.srcObject = null
   }
 })
@@ -333,7 +342,9 @@ it('allows explicit control over conventional names and 32-bit indices', () => {
     }),
   )
   const data = plane()
-  if (!data.indices) throw new Error('Expected indexed plane')
+  if (!data.indices) {
+    throw new Error('Expected indexed plane')
+  }
   data.indices = new Uint32Array(data.indices)
   const geometry = track(renderer.geometry(data))
   renderer.render(new Mesh({ geometry, program, uniforms: { resolution: 1 } }))

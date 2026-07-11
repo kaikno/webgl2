@@ -7,10 +7,14 @@ export interface Sources {
 
 function compile(gl: GL, stage: 'vertex' | 'fragment', source: string) {
   const shader = gl.createShader(stage === 'vertex' ? gl.VERTEX_SHADER : gl.FRAGMENT_SHADER)
-  if (!shader) throw new Error(`Cannot create ${stage} shader`)
+  if (!shader) {
+    throw new Error(`Cannot create ${stage} shader`)
+  }
   gl.shaderSource(shader, source)
   gl.compileShader(shader)
-  if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader
+  if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    return shader
+  }
   const log = gl.getShaderInfoLog(shader)
   gl.deleteShader(shader)
   const lines = source.split('\n').map((line, i) => `${i + 1} | ${line}`)

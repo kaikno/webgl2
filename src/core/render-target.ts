@@ -28,10 +28,11 @@ export class RenderTarget {
       ),
     )
     this.depth = this.resources.initialize(() => {
-      if (options.depth === 'buffer')
+      if (options.depth === 'buffer') {
         return this.resources.own(gl.createRenderbuffer(), (value) =>
           gl.deleteRenderbuffer(value),
         )
+      }
     })
     this.resources.initialize(() => this.configure())
   }
@@ -41,10 +42,13 @@ export class RenderTarget {
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.frame)
     try {
       this.color.attach(gl)
-      if (this.depth) this.attach(this.depth)
+      if (this.depth) {
+        this.attach(this.depth)
+      }
       const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER)
-      if (status !== gl.FRAMEBUFFER_COMPLETE)
+      if (status !== gl.FRAMEBUFFER_COMPLETE) {
         throw new Error(`Incomplete framebuffer: ${status}`)
+      }
     } finally {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     }
