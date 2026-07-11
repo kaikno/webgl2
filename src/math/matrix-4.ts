@@ -92,7 +92,11 @@ export class Matrix4 {
 
   rotate(rotation: Coordinates) {
     return this.multiply(
-      new Matrix4().compose({ rotation, position: [0, 0, 0], scale: [1, 1, 1] }),
+      new Matrix4().compose({
+        rotation,
+        position: [0, 0, 0],
+        scale: [1, 1, 1],
+      }),
     )
   }
 
@@ -175,7 +179,9 @@ function eliminate(rows: number[][], column: number) {
     if (Math.abs(rows[row][column]) > Math.abs(rows[pivot][column])) pivot = row
   }
   const divisor = rows[pivot][column]
-  if (!divisor) throw new RangeError('Singular matrix')
+  if (!divisor) {
+    throw new RangeError('Singular matrix')
+  }
   const normalized = rows[pivot].map((value) => value / divisor)
   rows[pivot] = rows[column]
   rows[column] = normalized

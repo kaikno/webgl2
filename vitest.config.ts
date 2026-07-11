@@ -5,6 +5,7 @@ import { defineConfig } from 'vitest/config'
 const executable =
   process.env.CHROMIUM_PATH ??
   (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined)
+
 export default defineConfig({
   test: {
     projects: [

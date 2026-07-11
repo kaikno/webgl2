@@ -35,6 +35,8 @@
     "vitest": "4.1.12"
   },
   "lint-staged": {
-    "*.{js,cjs,mjs,jsx,ts,cts,mts,tsx,json,jsonc,css,html}": "biome format --write --no-errors-on-unmatched"
+    "*.{js,cjs,mjs,jsx,ts,cts,mts,tsx,json,jsonc,css,html}": [
+      "biome format --write --no-errors-on-unmatched"
+    ]
   }
 }
