@@ -24,7 +24,7 @@ canvas {
   touch-action: none;
 }
 body:before {
-  content: '';
+  content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -55,9 +55,6 @@ header {
   font-weight: 600;
   gap: 11px;
 }
-.brand svg {
-  color: #bbf6ed;
-}
 .section {
   border-left: 1px solid #ffffff38;
   padding: 3px 0 3px 22px;
@@ -83,7 +80,7 @@ small {
   color: #dfe3ed;
 }
 #status:before {
-  content: '';
+  content: "";
   height: 6px;
   width: 6px;
   border-radius: 100%;
@@ -103,11 +100,6 @@ button {
 button svg {
   width: 18px;
 }
-button:hover,
-a:hover {
-  background: #ffffff1a;
-  color: white;
-}
 main {
   padding: 0 var(--edge) clamp(22px, 5vh, 64px);
   pointer-events: none;
@@ -125,7 +117,7 @@ small {
   align-items: center;
 }
 small:before {
-  content: '';
+  content: "";
   width: 30px;
   height: 1px;
   background: currentColor;
@@ -169,6 +161,14 @@ a svg {
   width: 21px;
   height: 21px;
   flex-shrink: 0;
+}
+.brand svg {
+  color: #bbf6ed;
+}
+button:hover,
+a:hover {
+  background: #ffffff1a;
+  color: white;
 }
 a[aria-current] {
   background: #e5fff8;

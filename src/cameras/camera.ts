@@ -1,4 +1,4 @@
-import { Matrix4, type View, type Perspective, type Bounds } from '../math/matrix-4.js'
+import { type Bounds, Matrix4, type Perspective, type View } from '../math/matrix-4.js'
 
 export interface Camera {
   view(destination: Float32Array): void

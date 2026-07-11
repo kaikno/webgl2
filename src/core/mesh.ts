@@ -1,6 +1,6 @@
-import type { GL } from '../internal/resources.js'
 import { apply, type RenderState } from '../internal/render-state.js'
-import type { Instance, Uniform, Uniforms, Frame } from '../internal/uniforms.js'
+import type { GL } from '../internal/resources.js'
+import type { Frame, Instance, Uniform, Uniforms } from '../internal/uniforms.js'
 import type { Geometry } from './geometry.js'
 import type { Program } from './program.js'
 import { Transform } from './transform.js'

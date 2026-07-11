@@ -1,9 +1,9 @@
-import { it, expect } from 'vitest'
+import { expect, it } from 'vitest'
+import { count } from '../../core/vertex-data.js'
 import { box } from '../box.js'
 import { plane } from '../plane.js'
 import { sphere } from '../sphere.js'
-import { triangle, fullscreen } from '../triangle.js'
-import { count } from '../../core/vertex-data.js'
+import { fullscreen, triangle } from '../triangle.js'
 
 it('generates consistent vertex and index counts', () => {
   expect(count(triangle())).toBe(3)
@@ -16,7 +16,9 @@ it('generates consistent vertex and index counts', () => {
 it('uses separate face normals and scales box axes independently', () => {
   const { position, normal } = box({ width: 2, height: 4, depth: 6 }).attributes
   expect(normal.data.length).toBe(72)
-  position.data.forEach((value, i) => expect(Math.abs(value)).toBe((i % 3) + 1))
+  for (const [i, value] of position.data.entries()) {
+    expect(Math.abs(value)).toBe((i % 3) + 1)
+  }
 })
 it('rejects invalid subdivisions and dimensions', () => {
   expect(() => plane({ columns: 0.5 })).toThrow()

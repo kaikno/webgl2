@@ -1,4 +1,4 @@
-import { Surface, dimension } from './surface.js'
+import { dimension, Surface } from './surface.js'
 
 export interface BoxOptions {
   width?: number

@@ -1,7 +1,7 @@
-import { Resources, type GL } from '../internal/resources.js'
-import { link, type Sources } from '../internal/shader-compiler.js'
-import { reflect, type Automatic, type Instance, type Frame } from '../internal/uniforms.js'
 import { inspect } from '../internal/layout.js'
+import { type GL, Resources } from '../internal/resources.js'
+import { link, type Sources } from '../internal/shader-compiler.js'
+import { type Automatic, type Frame, type Instance, reflect } from '../internal/uniforms.js'
 
 export interface ProgramOptions extends Sources {
   attributes?: Record<string, string>

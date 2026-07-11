@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
-  Renderer,
-  Mesh,
-  triangle,
-  plane,
-  fullscreen,
   box,
-  PerspectiveCamera,
-  OrthographicCamera,
+  fullscreen,
   Matrix4,
+  Mesh,
+  OrthographicCamera,
+  PerspectiveCamera,
+  plane,
+  Renderer,
+  triangle,
   Vector2,
   Vector3,
 } from '../../index.js'
@@ -68,7 +68,7 @@ it('reuses indexed buffers with different locations and aliases', () => {
     const program = track(
       renderer.program({
         vertex: vertex
-          .replace('in vec3', 'layout(location=' + slot + ') in vec3')
+          .replace('in vec3', `layout(location=${slot}) in vec3`)
           .replaceAll('position', 'point'),
         fragment,
         attributes: { position: 'point' },
@@ -283,7 +283,8 @@ describe('diagnostics and ownership', () => {
 it('accepts a decoded image and updates from a playing video frame', async () => {
   const source = document.createElement('canvas')
   source.width = source.height = 8
-  const paint = source.getContext('2d')!
+  const paint = source.getContext('2d')
+  if (!paint) throw new Error('Missing canvas 2D context')
   paint.fillStyle = '#ff0000'
   paint.fillRect(0, 0, 8, 8)
   const image = new Image()
@@ -316,7 +317,7 @@ it('accepts a decoded image and updates from a playing video frame', async () =>
     renderer.clear().render(mesh)
     expect(pixel()[1]).toBeGreaterThan(245)
   } finally {
-    stream.getTracks().forEach((track) => track.stop())
+    for (const track of stream.getTracks()) track.stop()
     video.srcObject = null
   }
 })
@@ -332,7 +333,8 @@ it('allows explicit control over conventional names and 32-bit indices', () => {
     }),
   )
   const data = plane()
-  data.indices = new Uint32Array(data.indices!)
+  if (!data.indices) throw new Error('Expected indexed plane')
+  data.indices = new Uint32Array(data.indices)
   const geometry = track(renderer.geometry(data))
   renderer.render(new Mesh({ geometry, program, uniforms: { resolution: 1 } }))
   expect(pixel()).toEqual(red)

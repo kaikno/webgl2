@@ -1,4 +1,4 @@
-import { Surface, dimension, segments } from './surface.js'
+import { dimension, Surface, segments } from './surface.js'
 
 export interface PlaneOptions {
   width?: number

@@ -1,10 +1,10 @@
-import { distortion } from './mouse-distortion.js'
-import { basic } from './triangle.js'
-import { transition } from './image-transition.js'
-import { poster } from './textured-plane.js'
-import { cube } from './rotating-box.js'
 import { rings } from './fullscreen-shader.js'
+import { transition } from './image-transition.js'
+import { distortion } from './mouse-distortion.js'
 import { particles } from './particles.js'
+import { cube } from './rotating-box.js'
+import { poster } from './textured-plane.js'
+import { basic } from './triangle.js'
 
 export const gallery = [
   {

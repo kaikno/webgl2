@@ -1,11 +1,17 @@
 import { Renderer } from '../src/index.js'
 import { gallery } from './gallery.js'
-import { Stage, type Draw, type Frame } from './stage.js'
+import { type Draw, type Frame, Stage } from './stage.js'
 
-const canvas = document.querySelector('canvas')!
-const navigation = document.querySelector('nav')!
-const toggle = document.querySelector('button')!
-const status = document.querySelector('#status')!
+function required<T extends Element>(element: T | null): T {
+  if (!element) throw new Error('Missing gallery element')
+  return element
+}
+
+const canvas = required(document.querySelector('canvas'))
+const navigation = required(document.querySelector('nav'))
+const toggle = required(document.querySelector('button'))
+const symbol = required(toggle.querySelector('path'))
+const status = required(document.querySelector('#status'))
 const frame: Frame = { time: 0, width: 0, height: 0, pointer: [0.5, 0.5] }
 const renderer = new Renderer(canvas, { antialias: 'multisample' })
 const stage = new Stage(renderer)
@@ -18,14 +24,14 @@ let request: number | undefined
 function select() {
   const index = Math.max(
     0,
-    gallery.findIndex((example) => location.hash === '#' + example.id),
+    gallery.findIndex((example) => location.hash === `#${example.id}`),
   )
   const example = gallery[index]
   stage.dispose()
   draw = example.create(stage)
-  document.querySelector('#number')!.textContent = `0${index + 1} / 0${gallery.length}`
-  document.querySelector('h1')!.textContent = example.name
-  document.querySelector('p')!.textContent = example.caption
+  required(document.querySelector('#number')).textContent = `0${index + 1} / 0${gallery.length}`
+  required(document.querySelector('h1')).textContent = example.name
+  required(document.querySelector('p')).textContent = example.caption
   for (const link of navigation.children) link.removeAttribute('aria-current')
   const active = navigation.children[index]
   active.setAttribute('aria-current', 'page')
@@ -55,7 +61,7 @@ function animate(now: number) {
   paint()
   frames++
   if (now - sample >= 750) {
-    status.textContent = Math.round((1000 * frames) / (now - sample)) + ' FPS'
+    status.textContent = `${Math.round((1000 * frames) / (now - sample))} FPS`
     frames = 0
     sample = now
   }
@@ -68,13 +74,13 @@ function playback() {
     request = undefined
     status.textContent = 'Paused'
     toggle.title = 'Play animation'
-    toggle.querySelector('path')!.setAttribute('d', 'M5 3L17 10 5 17Z')
+    symbol.setAttribute('d', 'M5 3L17 10 5 17Z')
   } else {
     last = sample = performance.now()
     frames = 0
     status.textContent = 'Live'
     toggle.title = 'Pause animation'
-    toggle.querySelector('path')!.setAttribute('d', 'M5 4H8V16H5ZM12 4H15V16H12Z')
+    symbol.setAttribute('d', 'M5 4H8V16H5ZM12 4H15V16H12Z')
     request = requestAnimationFrame(animate)
   }
   toggle.setAttribute('aria-label', toggle.title)
@@ -82,8 +88,8 @@ function playback() {
 
 for (const { id, label, icon } of gallery) {
   const link = document.createElement('a')
-  link.href = '#' + id
-  link.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${icon}"/></svg>${label}`
+  link.href = `#${id}`
+  link.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${icon}"/></svg>${label}`
   navigation.append(link)
 }
 

@@ -1,4 +1,4 @@
-import { Resources, type GL } from '../internal/resources.js'
+import { type GL, Resources } from '../internal/resources.js'
 
 export interface Dimensions {
   width: number

@@ -1,5 +1,5 @@
 import { fullscreen } from '../src/index.js'
-import { screen, type Example } from './stage.js'
+import { type Example, screen } from './stage.js'
 
 export const rings: Example = (stage) => {
   const mesh = stage.mesh({

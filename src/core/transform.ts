@@ -1,4 +1,4 @@
-import { Matrix4, type Coordinates, type Pose } from '../math/matrix-4.js'
+import { type Coordinates, Matrix4, type Pose } from '../math/matrix-4.js'
 
 function origin(): Pose {
   return { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] }

@@ -1,5 +1,6 @@
-import { it, expect } from 'vitest'
+import { expect, it } from 'vitest'
 import { Vector2, Vector3 } from '../vector.js'
+
 it('performs arithmetic in place and copies on write', () => {
   const point = new Vector2(3, 4)
   const snapshot = point.write()

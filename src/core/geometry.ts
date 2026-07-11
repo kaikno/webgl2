@@ -1,6 +1,6 @@
-import { Resources, type GL } from '../internal/resources.js'
 import type { Layout } from '../internal/layout.js'
-import { count, type Attribute, type VertexData } from './vertex-data.js'
+import { type GL, Resources } from '../internal/resources.js'
+import { type Attribute, count, type VertexData } from './vertex-data.js'
 
 interface Stream {
   buffer: WebGLBuffer
@@ -56,7 +56,7 @@ export class Geometry {
 
   private find(name: string) {
     const stream = this.streams.get(name)
-    if (!stream) throw new Error('Missing vertex attribute: ' + name)
+    if (!stream) throw new Error(`Missing vertex attribute: ${name}`)
     return stream
   }
 
@@ -65,7 +65,7 @@ export class Geometry {
     this.resources.check(gl)
     const stream = this.find(name)
     if (data.length !== stream.length)
-      throw new RangeError('Attribute update must preserve length: ' + name)
+      throw new RangeError(`Attribute update must preserve length: ${name}`)
     gl.bindBuffer(gl.ARRAY_BUFFER, stream.buffer)
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, data)
     gl.bindBuffer(gl.ARRAY_BUFFER, null)

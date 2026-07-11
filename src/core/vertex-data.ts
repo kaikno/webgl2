@@ -25,7 +25,7 @@ export function count({ attributes, indices }: VertexData) {
       !Number.isInteger(size) ||
       data.length !== vertices * size
     )
-      throw new RangeError('Invalid attribute length or size: ' + name)
+      throw new RangeError(`Invalid attribute length or size: ${name}`)
   }
   if (indices) validate(indices, vertices)
   return indices?.length ?? vertices
@@ -37,6 +37,6 @@ function validate(indices: Uint16Array | Uint32Array, vertices: number) {
   const restart = indices instanceof Uint16Array ? 65535 : 4294967295
   for (const index of indices) {
     if (index >= vertices || index === restart)
-      throw new RangeError('Invalid vertex index: ' + index)
+      throw new RangeError(`Invalid vertex index: ${index}`)
   }
 }

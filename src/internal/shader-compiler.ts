@@ -7,7 +7,7 @@ export interface Sources {
 
 function compile(gl: GL, stage: 'vertex' | 'fragment', source: string) {
   const shader = gl.createShader(stage === 'vertex' ? gl.VERTEX_SHADER : gl.FRAGMENT_SHADER)
-  if (!shader) throw new Error('Cannot create ' + stage + ' shader')
+  if (!shader) throw new Error(`Cannot create ${stage} shader`)
   gl.shaderSource(shader, source)
   gl.compileShader(shader)
   if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader
@@ -25,6 +25,6 @@ export function link(gl: GL, program: WebGLProgram, sources: Sources) {
   }
   gl.linkProgram(program)
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    throw new Error('Shader link failed: ' + gl.getProgramInfoLog(program))
+    throw new Error(`Shader link failed: ${gl.getProgramInfoLog(program)}`)
   }
 }

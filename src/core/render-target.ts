@@ -1,5 +1,5 @@
-import { Resources, type GL } from '../internal/resources.js'
-import { Texture, type Dimensions, validate } from './texture.js'
+import { type GL, Resources } from '../internal/resources.js'
+import { type Dimensions, Texture, validate } from './texture.js'
 
 export interface TargetOptions extends Dimensions {
   depth?: 'none' | 'buffer'
@@ -44,7 +44,7 @@ export class RenderTarget {
       if (this.depth) this.attach(this.depth)
       const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER)
       if (status !== gl.FRAMEBUFFER_COMPLETE)
-        throw new Error('Incomplete framebuffer: ' + status)
+        throw new Error(`Incomplete framebuffer: ${status}`)
     } finally {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     }

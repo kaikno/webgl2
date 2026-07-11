@@ -1,16 +1,16 @@
-import { Resources, type GL } from '../internal/resources.js'
 import type { Camera } from '../cameras/camera.js'
-import type { Mesh } from './mesh.js'
+import { type GL, Resources } from '../internal/resources.js'
 import { Geometry } from './geometry.js'
+import type { Mesh } from './mesh.js'
 import { Program, type ProgramOptions } from './program.js'
+import { RenderTarget, type TargetOptions } from './render-target.js'
 import {
+  type Dimensions,
+  type Source,
   Texture,
   type TextureOptions,
-  type Source,
-  type Dimensions,
   validate,
 } from './texture.js'
-import { RenderTarget, type TargetOptions } from './render-target.js'
 import type { VertexData } from './vertex-data.js'
 
 export interface RendererOptions {

@@ -1,8 +1,8 @@
 import {
   Mesh,
-  type Renderer,
   type MeshOptions,
   type ProgramOptions,
+  type Renderer,
   type VertexData,
 } from '../src/index.js'
 

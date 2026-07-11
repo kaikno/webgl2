@@ -159,7 +159,9 @@ export class Matrix4 {
     const vertical = new Vector3(...back.write()).cross(right)
     const m = this.identity().data
     for (const [row, axis] of [right, vertical, back].entries()) {
-      axis.write().forEach((value, col) => (m[row + 4 * col] = value))
+      for (const [col, value] of axis.write().entries()) {
+        m[row + 4 * col] = value
+      }
       m[12 + row] = -axis.dot(origin)
     }
     return this

@@ -1,4 +1,5 @@
 import type { GL } from './resources.js'
+
 interface Binding {
   name: string
   location: number
@@ -23,7 +24,7 @@ export function inspect(
     if (!info || info.name.startsWith('gl_')) continue
     const types: number[] = [gl.FLOAT, gl.FLOAT_VEC2, gl.FLOAT_VEC3, gl.FLOAT_VEC4]
     if (info.size !== 1 || !types.includes(info.type))
-      throw new Error('Unsupported attribute: ' + info.name)
+      throw new Error(`Unsupported attribute: ${info.name}`)
     bindings.push({
       name: aliases.get(info.name) ?? info.name,
       location: gl.getAttribLocation(program, info.name),

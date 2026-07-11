@@ -1,6 +1,6 @@
 import { fullscreen } from '../src/index.js'
 import { landscape } from './landscape.js'
-import { screen, type Example } from './stage.js'
+import { type Example, screen } from './stage.js'
 
 export const transition: Example = (stage) => {
   const { renderer } = stage
