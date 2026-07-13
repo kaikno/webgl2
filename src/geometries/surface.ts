@@ -5,12 +5,15 @@ export function dimension(value: number) {
   if (!Number.isFinite(value) || value <= 0) {
     throw new RangeError('Expected a positive dimension')
   }
+
   return value
 }
+
 export function segments(value: number, minimum = 1) {
   if (!Number.isInteger(value) || value < minimum) {
     throw new RangeError('Invalid segment count')
   }
+
   return value
 }
 
@@ -33,11 +36,13 @@ export class Surface {
 
   grid({ columns, rows }: Grid, sample: (u: number, v: number) => void) {
     const offset = this.positions.length / 3
+
     for (let row = 0; row <= rows; row++) {
       for (let column = 0; column <= columns; column++) {
         sample(column / columns, row / rows)
       }
     }
+
     for (let row = 0; row < rows; row++) {
       for (let col = 0; col < columns; col++) {
         const start = offset + row * (columns + 1) + col
@@ -49,6 +54,7 @@ export class Surface {
 
   build(): VertexData {
     const Index = this.positions.length / 3 > 65535 ? Uint32Array : Uint16Array
+
     return {
       attributes: {
         position: { size: 3, data: new Float32Array(this.positions) },

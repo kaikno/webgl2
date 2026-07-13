@@ -8,6 +8,7 @@ export function verify(gl: GL) {
 
 export class Resources {
   private releases: Array<() => void> | null = []
+
   constructor(private readonly context: GL) {
     verify(context)
   }
@@ -16,9 +17,11 @@ export class Resources {
     if (!this.releases) {
       throw new Error('WebGL2 resource is disposed')
     }
+
     if (gl !== this.context) {
       throw new Error('Resource belongs to a different WebGL2 context')
     }
+
     verify(gl)
   }
 
@@ -35,6 +38,7 @@ export class Resources {
     if (resource === null) {
       throw new Error('WebGL2 allocation failed')
     }
+
     this.releases?.push(() => release(resource))
     return resource
   }
@@ -43,9 +47,11 @@ export class Resources {
     if (!this.releases) {
       return
     }
+
     for (const release of this.releases.reverse()) {
       release()
     }
+
     this.releases = null
   }
 }

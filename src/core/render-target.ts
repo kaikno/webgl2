@@ -10,6 +10,7 @@ export class RenderTarget {
   private readonly frame: WebGLFramebuffer
   private readonly depth?: WebGLRenderbuffer
   private size: Dimensions
+
   readonly color: Texture
 
   constructor(
@@ -17,16 +18,20 @@ export class RenderTarget {
     options: TargetOptions,
   ) {
     validate(options)
+
     this.resources = new Resources(gl)
     this.size = { width: options.width, height: options.height }
+
     this.frame = this.resources.own(gl.createFramebuffer(), (value) =>
       gl.deleteFramebuffer(value),
     )
+
     this.color = this.resources.initialize(() =>
       this.resources.own(new Texture(gl, { ...this.size, data: null }), (value) =>
         value.dispose(),
       ),
     )
+
     this.depth = this.resources.initialize(() => {
       if (options.depth === 'buffer') {
         return this.resources.own(gl.createRenderbuffer(), (value) =>
@@ -34,17 +39,20 @@ export class RenderTarget {
         )
       }
     })
+
     this.resources.initialize(() => this.configure())
   }
 
   private configure() {
     const gl = this.gl
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.frame)
+
     try {
       this.color.attach(gl)
       if (this.depth) {
         this.attach(this.depth)
       }
+
       const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER)
       if (status !== gl.FRAMEBUFFER_COMPLETE) {
         throw new Error(`Incomplete framebuffer: ${status}`)
@@ -56,6 +64,7 @@ export class RenderTarget {
 
   private attach(depth: WebGLRenderbuffer) {
     const gl = this.gl
+
     gl.bindRenderbuffer(gl.RENDERBUFFER, depth)
     gl.renderbufferStorage(
       gl.RENDERBUFFER,
@@ -63,6 +72,7 @@ export class RenderTarget {
       this.size.width,
       this.size.height,
     )
+
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth)
     gl.bindRenderbuffer(gl.RENDERBUFFER, null)
   }
@@ -70,19 +80,23 @@ export class RenderTarget {
   resize(size: Dimensions) {
     this.resources.check(this.gl)
     validate(size)
+
     this.resources.initialize(() => {
       this.size = { width: size.width, height: size.height }
       this.color.update({ ...this.size, data: null })
       this.configure()
     })
+
     return this
   }
 
   /** @internal */
   bind(gl: GL) {
     this.resources.check(gl)
+
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.frame)
     gl.viewport(0, 0, this.size.width, this.size.height)
+
     return this.size
   }
 

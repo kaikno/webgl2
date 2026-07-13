@@ -7,6 +7,7 @@ export const transition: Example = (stage) => {
   const target = stage.keep(renderer.target({ width: 900, height: 600 }))
   const from = stage.keep(renderer.texture(landscape('dusk'), { orientation: 'flip-y' }))
   const to = stage.keep(renderer.texture(landscape('dawn'), { orientation: 'flip-y' }))
+
   const mix = stage.mesh({
     data: fullscreen(),
     vertex: screen,
@@ -22,9 +23,11 @@ export const transition: Example = (stage) => {
    float x=coords.x+.08*sin(9.*coords.y+progress*6.);
    float amount=smoothstep(x-.18,x+.18,progress);
    vec2 offset=vec2(.12*amount*(1.-amount),0.);
+
    color=mix(texture(first,coords+offset),texture(second,coords-offset),amount);
  }`,
   })
+
   const output = stage.mesh({
     data: fullscreen(),
     vertex: screen,
@@ -39,13 +42,16 @@ export const transition: Example = (stage) => {
  void main(){
    vec2 scale=resolution/vec2(1.5,1.);
    vec2 uv=.5+(coords-.5)*scale/max(scale.x,scale.y);
+
    float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00583))));
    color=texture(image,uv)+vec4(vec3(.065*(grain-.5)),0.);
  }`,
   })
+
   return ({ time }) => {
     mix.uniform('progress', 0.5 + 0.8 * Math.sin(time * 0.8))
     renderer.clear(target).render(mix, { target })
+
     renderer.render(output)
   }
 }

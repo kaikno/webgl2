@@ -4,9 +4,11 @@ export interface Dimensions {
   width: number
   height: number
 }
+
 export interface Pixels extends Dimensions {
   data: Uint8Array | null
 }
+
 export type Source = TexImageSource | Pixels
 
 export interface TextureOptions {
@@ -34,6 +36,7 @@ export class Texture {
     this.resources = new Resources(gl)
     this.handle = this.resources.own(gl.createTexture(), (value) => gl.deleteTexture(value))
     this.options = { ...options }
+
     this.resources.initialize(() => {
       this.configure()
       this.update(source)
@@ -47,23 +50,28 @@ export class Texture {
       wrap
     ]
     const magnification = filter === 'nearest' ? gl.NEAREST : gl.LINEAR
+
     gl.bindTexture(gl.TEXTURE_2D, this.handle)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, mode)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, mode)
+
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, magnification)
     gl.texParameteri(
       gl.TEXTURE_2D,
       gl.TEXTURE_MIN_FILTER,
       filter === 'mipmap' ? gl.LINEAR_MIPMAP_LINEAR : magnification,
     )
+
     gl.bindTexture(gl.TEXTURE_2D, null)
   }
 
   update(source: Source) {
     const gl = this.gl
     this.resources.check(gl)
+
     gl.bindTexture(gl.TEXTURE_2D, this.handle)
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, this.options.orientation === 'flip-y')
+
     try {
       this.upload(source)
       if (this.options.filter === 'mipmap') {
@@ -73,26 +81,31 @@ export class Texture {
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
       gl.bindTexture(gl.TEXTURE_2D, null)
     }
+
     return this
   }
 
   private upload(source: Source) {
     const gl = this.gl
+
     if (!('data' in source) || source instanceof ImageData) {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, source)
       return
     }
+
     validate(source)
     const { width, height, data } = source
     if (data && data.length !== width * height * 4) {
       throw new RangeError('Expected RGBA8 pixel data')
     }
+
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, data)
   }
 
   /** @internal */
   bind(gl: GL, unit: number) {
     this.resources.check(gl)
+
     gl.activeTexture(gl.TEXTURE0 + unit)
     gl.bindSampler(unit, null)
     gl.bindTexture(gl.TEXTURE_2D, this.handle)

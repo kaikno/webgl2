@@ -6,9 +6,11 @@ export const poster: Example = (stage) => {
   const image = stage.keep(
     stage.renderer.texture(landscape('dusk'), { orientation: 'flip-y', filter: 'mipmap' }),
   )
+
   const mesh = stage.mesh({
     data: plane({ width: 1.5, height: 1, columns: 80, rows: 24 }),
     uniforms: { image },
+
     vertex: `#version 300 es
  in vec3 position;
  in vec2 uv;
@@ -19,16 +21,20 @@ export const poster: Example = (stage) => {
  void main(){
    vec2 p=position.xy;
    p.y+=.055*sin(p.x*6.+time*1.6);
+
    vec2 scale=min(resolution.x,resolution.y)/resolution;
    gl_Position=vec4(p*scale+vec2(0.,.11),0.,1.);
    coords=uv;
  }`,
+
     fragment: `#version 300 es
  precision highp float;
  in vec2 coords;
  uniform sampler2D image;
  out vec4 color;
+
  void main(){color=texture(image,coords);}`,
   })
+
   return ({ time }) => stage.renderer.render(mesh.uniform('time', time))
 }

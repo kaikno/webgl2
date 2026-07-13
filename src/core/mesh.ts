@@ -15,6 +15,7 @@ export interface MeshOptions {
 
 export class Mesh {
   readonly transform: Transform
+
   private readonly geometry: Geometry
   private readonly program: Program
   private readonly state: RenderState
@@ -23,6 +24,7 @@ export class Mesh {
   constructor(options: MeshOptions) {
     this.geometry = options.geometry
     this.program = options.program
+
     this.transform = options.transform ?? new Transform()
     this.instance = { uniforms: { ...options.uniforms }, transform: this.transform }
     this.state = { ...options.state }
@@ -36,6 +38,7 @@ export class Mesh {
   /** @internal */
   draw(gl: GL, frame: Frame) {
     apply(gl, this.state)
+
     const layout = this.program.use(gl, frame, this.instance)
     this.geometry.draw(gl, layout)
   }

@@ -18,9 +18,11 @@ export class Program {
     this.resources = new Resources(gl)
     this.handle = this.resources.own(gl.createProgram(), (value) => gl.deleteProgram(value))
     this.resources.initialize(() => link(gl, this.handle, options))
+
     this.layout = this.resources.initialize(() =>
       inspect(gl, this.handle, options.attributes ?? {}),
     )
+
     this.uploads = this.resources.initialize(() =>
       reflect(gl, this.handle, options.automatic ?? {}),
     )
@@ -30,9 +32,11 @@ export class Program {
   use(gl: GL, frame: Frame, instance: Instance) {
     this.resources.check(gl)
     gl.useProgram(this.handle)
+
     for (const upload of this.uploads) {
       upload(frame, instance)
     }
+
     return this.layout
   }
 

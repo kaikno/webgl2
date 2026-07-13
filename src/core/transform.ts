@@ -12,18 +12,22 @@ export class Transform {
     this.pose.position = [...position]
     return this
   }
+
   rotate(rotation: Coordinates) {
     this.pose.rotation = [...rotation]
     return this
   }
+
   scale(factors: Coordinates) {
     this.pose.scale = [...factors]
     return this
   }
+
   reset() {
     this.pose = origin()
     return this
   }
+
   write(destination: Float32Array = new Float32Array(16)) {
     return this.matrix.compose(this.pose).write(destination)
   }

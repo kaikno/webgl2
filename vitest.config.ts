@@ -15,15 +15,18 @@ export default defineConfig({
         test: {
           name: 'webgl2',
           include: ['**/__tests__/*.browser.ts'],
+
           browser: {
             enabled: true,
             headless: true,
+
             provider: playwright({
               launchOptions: {
                 executablePath: executable,
                 args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
               },
             }),
+
             instances: [{ browser: 'chromium' }],
           },
         },

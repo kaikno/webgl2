@@ -8,6 +8,7 @@ import type { GL } from './resources.js'
 export type Uniform =
   number | boolean | number[] | Float32Array | Vector2 | Vector3 | Matrix4 | Texture
 export type Uniforms = Record<string, Uniform>
+
 type Semantic = 'model' | 'view' | 'projection' | 'resolution'
 export type Automatic = Partial<Record<Semantic, string | null>>
 
@@ -16,6 +17,7 @@ export interface Frame {
   size: Dimensions
   attachment?: Texture
 }
+
 export interface Instance {
   transform: Transform
   uniforms: Uniforms
@@ -31,17 +33,22 @@ function resolve(automatic: Automatic) {
     resolution: 'resolution',
     ...automatic,
   }
+
   const semantics = new Map<string, Semantic>()
+
   for (const key of Object.keys(names) as Semantic[]) {
     const name = names[key]
     if (!name) {
       continue
     }
+
     if (semantics.has(name)) {
       throw new Error(`Duplicate automatic uniform: ${name}`)
     }
+
     semantics.set(name, key)
   }
+
   return semantics
 }
 
@@ -50,11 +57,13 @@ export function reflect(gl: GL, program: WebGLProgram, automatic: Automatic) {
   const uploads: Upload[] = []
   const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS)
   let unit = 0
+
   for (let i = 0; i < count; i++) {
     const info = gl.getActiveUniform(program, i)
     if (!info) {
       throw new Error('Cannot inspect shader uniform')
     }
+
     const location = gl.getUniformLocation(program, info.name)
     if (
       location === null ||
@@ -64,13 +73,16 @@ export function reflect(gl: GL, program: WebGLProgram, automatic: Automatic) {
     ) {
       throw new Error(`Unsupported uniform: ${info.name}`)
     }
+
     const binding = new Binding(gl, location, info)
     const semantic = semantics.get(info.name)
     uploads.push(semantic ? binding.automatic(semantic) : binding.custom(unit))
+
     if (info.type === gl.SAMPLER_2D) {
       unit++
     }
   }
+
   return uploads
 }
 
@@ -87,17 +99,21 @@ class Binding {
     if (info.type !== type) {
       throw new Error(`Unexpected automatic uniform type: ${info.name}`)
     }
+
     if (semantic === 'resolution') {
       return ({ size }) => gl.uniform2f(location, size.width, size.height)
     }
+
     const data = new Float32Array(16)
     if (semantic === 'model') {
       return (_, { transform }) => gl.uniformMatrix4fv(location, false, transform.write(data))
     }
+
     return ({ camera }) => {
       if (!camera) {
         throw new Error(`Camera required for ${info.name}`)
       }
+
       camera[semantic](data)
       gl.uniformMatrix4fv(location, false, data)
     }
@@ -108,14 +124,17 @@ class Binding {
       info: { type, name },
     } = this
     const upload = this.writer(unit)
+
     return (frame, { uniforms }) => {
       if (!Object.hasOwn(uniforms, name)) {
         throw new Error(`Missing uniform: ${name}`)
       }
+
       const value = uniforms[name]
       if (type === this.gl.SAMPLER_2D && value === frame.attachment) {
         throw new Error('Cannot sample the active render target')
       }
+
       upload(value)
     }
   }
@@ -126,36 +145,44 @@ class Binding {
       location,
       info: { type, name },
     } = this
+
     switch (type) {
       case gl.FLOAT:
         return (value) => gl.uniform1f(location, this.scalar(value))
       case gl.INT:
         return (value) => gl.uniform1i(location, this.integer(value))
+
       case gl.BOOL:
         return (value) => {
           if (typeof value !== 'boolean') {
             this.invalid()
           }
+
           gl.uniform1i(location, Number(value))
         }
+
       case gl.SAMPLER_2D:
         return (value) => {
           if (!(value instanceof Texture)) {
             this.invalid()
           }
+
           value.bind(gl, unit)
           gl.uniform1i(location, unit)
         }
+
       case gl.FLOAT_VEC2:
         return this.array(2, (data) => gl.uniform2fv(location, data))
       case gl.FLOAT_VEC3:
         return this.array(3, (data) => gl.uniform3fv(location, data))
       case gl.FLOAT_VEC4:
         return this.array(4, (data) => gl.uniform4fv(location, data))
+
       case gl.FLOAT_MAT3:
         return this.array(9, (data) => gl.uniformMatrix3fv(location, false, data))
       case gl.FLOAT_MAT4:
         return this.array(16, (data) => gl.uniformMatrix4fv(location, false, data))
+
       default:
         throw new Error(`Unsupported uniform type: ${name}`)
     }
@@ -165,6 +192,7 @@ class Binding {
     if (typeof value !== 'number' || !Number.isFinite(value)) {
       this.invalid()
     }
+
     return value
   }
 
@@ -173,19 +201,23 @@ class Binding {
     if (!Number.isInteger(number) || number < -2147483648 || number > 2147483647) {
       this.invalid()
     }
+
     return number
   }
 
   private array(length: number, upload: (data: Float32Array) => void) {
     const data = new Float32Array(length)
+
     return (value: Uniform) => {
       if (Array.isArray(value) || value instanceof Float32Array) {
         if (value.length !== length) {
           this.invalid()
         }
+
         data.set(value)
         return upload(data)
       }
+
       if (
         (length === 2 && value instanceof Vector2) ||
         (length === 3 && value instanceof Vector3) ||
@@ -193,6 +225,7 @@ class Binding {
       ) {
         return upload(value.write(data))
       }
+
       this.invalid()
     }
   }

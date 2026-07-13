@@ -15,15 +15,18 @@ export const rings: Example = (stage) => {
  void main(){
    vec2 p = (coords-.5) * resolution / min(resolution.x,resolution.y);
    p -= .18 * (pointer-.5);
+
    float radius = length(p);
    float angle = atan(p.y,p.x);
    float d = radius + .035*sin(6.*angle+time-9.*radius);
    float rings = pow(.5+.5*cos(d*130.-time*2.),6.);
+
    vec3 tint = .5+.5*cos(6.*d+time*.4+vec3(0.,4.,2.));
    float glow = exp(-8.*abs(d-.3));
    color = vec4(.018+tint*glow*(.35+1.6*rings),1.);
  }`,
   })
+
   return ({ time, pointer }) =>
     stage.renderer.render(mesh.uniform('time', time).uniform('pointer', pointer))
 }

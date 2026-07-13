@@ -13,8 +13,10 @@ async function calculateBundleSize(exports, budget) {
     minify: true,
     write: false,
   })
+
   const bytes = gzipSync(result.outputFiles[0].contents).length
   console.log(`${exports} — ${bytes} bytes gzipped (target ${budget})`)
+
   if (bytes > budget) {
     process.exitCode = 1
   }

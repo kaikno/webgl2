@@ -21,6 +21,7 @@ abstract class Vector<N extends 2 | 3> {
     for (let i = 0; i < this.components.length; i++) {
       this.components[i] += other.components[i] * weight
     }
+
     return this
   }
 
@@ -28,14 +29,17 @@ abstract class Vector<N extends 2 | 3> {
     for (let i = 0; i < this.components.length; i++) {
       this.components[i] *= factor
     }
+
     return this
   }
 
   dot(other: this) {
     let product = 0
+
     for (let i = 0; i < this.components.length; i++) {
       product += this.components[i] * other.components[i]
     }
+
     return product
   }
 
@@ -45,17 +49,21 @@ abstract class Vector<N extends 2 | 3> {
 
   normalize() {
     const magnitude = this.length()
+
     if (!magnitude) {
       throw new RangeError('Cannot normalize a zero vector')
     }
+
     return this.scale(1 / magnitude)
   }
 
   distance(other: this) {
     let sum = 0
+
     for (let i = 0; i < this.components.length; i++) {
       sum += (this.components[i] - other.components[i]) ** 2
     }
+
     return Math.sqrt(sum)
   }
 
@@ -63,6 +71,7 @@ abstract class Vector<N extends 2 | 3> {
     for (let i = 0; i < this.components.length; i++) {
       this.components[i] += (other.components[i] - this.components[i]) * amount
     }
+
     return this
   }
 }
@@ -81,9 +90,11 @@ export class Vector3 extends Vector<3> {
   cross(other: Vector3) {
     const [x, y, z] = this.components
     const [a, b, c] = other.components
+
     this.components[0] = y * c - z * b
     this.components[1] = z * a - x * c
     this.components[2] = x * b - y * a
+
     return this
   }
 }

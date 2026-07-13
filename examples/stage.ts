@@ -12,6 +12,7 @@ export interface Frame {
   width: number
   height: number
 }
+
 export type Draw = (frame: Frame) => void
 export type Example = (stage: Stage) => Draw
 
@@ -22,6 +23,7 @@ interface ObjectOptions extends ProgramOptions, Omit<MeshOptions, 'program' | 'g
 // An example owns everything it creates until the visitor switches examples.
 export class Stage {
   private readonly assets: Array<{ dispose(): void }> = []
+
   constructor(readonly renderer: Renderer) {}
 
   keep<T extends { dispose(): void }>(asset: T) {
@@ -32,6 +34,7 @@ export class Stage {
   mesh({ data, uniforms, state, ...shaders }: ObjectOptions) {
     const geometry = this.keep(this.renderer.geometry(data))
     const program = this.keep(this.renderer.program(shaders))
+
     return new Mesh({ geometry, program, uniforms, state })
   }
 

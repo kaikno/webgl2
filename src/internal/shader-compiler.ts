@@ -10,13 +10,17 @@ function compile(gl: GL, stage: 'vertex' | 'fragment', source: string) {
   if (!shader) {
     throw new Error(`Cannot create ${stage} shader`)
   }
+
   gl.shaderSource(shader, source)
   gl.compileShader(shader)
+
   if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
     return shader
   }
+
   const log = gl.getShaderInfoLog(shader)
   gl.deleteShader(shader)
+
   const lines = source.split('\n').map((line, i) => `${i + 1} | ${line}`)
   throw new Error(`${stage} shader compilation failed: ${log}\n${lines.join('\n')}`)
 }
@@ -27,6 +31,7 @@ export function link(gl: GL, program: WebGLProgram, sources: Sources) {
     gl.attachShader(program, shader)
     gl.deleteShader(shader)
   }
+
   gl.linkProgram(program)
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     throw new Error(`Shader link failed: ${gl.getProgramInfoLog(program)}`)
