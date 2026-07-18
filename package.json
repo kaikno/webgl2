@@ -18,7 +18,7 @@
     "check": "tsc --noEmit",
     "test": "vitest run",
     "lint": "biome check .",
-    "format": "biome check --write --only=style/useBlockStatements --only=assist/source/organizeImports",
+    "format": "biome check --write .",
     "size": "node scripts/measure-size.js",
     "prepare": "husky"
   },

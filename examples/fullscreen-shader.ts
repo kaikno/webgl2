@@ -1,5 +1,6 @@
-import { fullscreen } from '../src/index.js'
-import { type Example, screen } from './stage.js'
+import { fullscreen } from '../src/index.js';
+import type { Example } from './stage.js';
+import { screen } from './stage.js';
 
 export const rings: Example = (stage) => {
   const mesh = stage.mesh({
@@ -25,8 +26,8 @@ export const rings: Example = (stage) => {
    float glow = exp(-8.*abs(d-.3));
    color = vec4(.018+tint*glow*(.35+1.6*rings),1.);
  }`,
-  })
+  });
 
   return ({ time, pointer }) =>
-    stage.renderer.render(mesh.uniform('time', time).uniform('pointer', pointer))
-}
+    stage.renderer.render(mesh.uniform('time', time).uniform('pointer', pointer));
+};

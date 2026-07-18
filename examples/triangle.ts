@@ -1,5 +1,5 @@
-import { triangle } from '../src/index.js'
-import type { Example } from './stage.js'
+import { triangle } from '../src/index.js';
+import type { Example } from './stage.js';
 
 export const basic: Example = (stage) => {
   const mesh = stage.mesh({
@@ -25,7 +25,7 @@ export const basic: Example = (stage) => {
  out vec4 color;
 
  void main(){ color = vec4(tint,1.); }`,
-  })
+  });
 
-  return () => stage.renderer.render(mesh)
-}
+  return () => stage.renderer.render(mesh);
+};

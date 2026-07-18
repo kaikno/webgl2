@@ -1,12 +1,13 @@
-import { fullscreen } from '../src/index.js'
-import { landscape } from './landscape.js'
-import { type Example, screen } from './stage.js'
+import { fullscreen } from '../src/index.js';
+import { landscape } from './landscape.js';
+import type { Example } from './stage.js';
+import { screen } from './stage.js';
 
 export const transition: Example = (stage) => {
-  const { renderer } = stage
-  const target = stage.keep(renderer.target({ width: 900, height: 600 }))
-  const from = stage.keep(renderer.texture(landscape('dusk'), { orientation: 'flip-y' }))
-  const to = stage.keep(renderer.texture(landscape('dawn'), { orientation: 'flip-y' }))
+  const { renderer } = stage;
+  const target = stage.keep(renderer.target({ width: 900, height: 600 }));
+  const from = stage.keep(renderer.texture(landscape('dusk'), { orientation: 'flip-y' }));
+  const to = stage.keep(renderer.texture(landscape('dawn'), { orientation: 'flip-y' }));
 
   const mix = stage.mesh({
     data: fullscreen(),
@@ -26,7 +27,7 @@ export const transition: Example = (stage) => {
 
    color=mix(texture(first,coords+offset),texture(second,coords-offset),amount);
  }`,
-  })
+  });
 
   const output = stage.mesh({
     data: fullscreen(),
@@ -46,12 +47,12 @@ export const transition: Example = (stage) => {
    float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00583))));
    color=texture(image,uv)+vec4(vec3(.065*(grain-.5)),0.);
  }`,
-  })
+  });
 
   return ({ time }) => {
-    mix.uniform('progress', 0.5 + 0.8 * Math.sin(time * 0.8))
-    renderer.clear(target).render(mix, { target })
+    mix.uniform('progress', 0.5 + 0.8 * Math.sin(time * 0.8));
+    renderer.clear(target).render(mix, { target });
 
-    renderer.render(output)
-  }
-}
+    renderer.render(output);
+  };
+};

@@ -1,5 +1,5 @@
-import { plane } from '../src/index.js'
-import type { Example } from './stage.js'
+import { plane } from '../src/index.js';
+import type { Example } from './stage.js';
 
 const vertex = `#version 300 es
 in vec3 position;
@@ -16,7 +16,7 @@ void main() {
 
  coords = position.xy * .5 + .5;
  gl_Position = vec4(position.xy + delta * wave * .6 / ratio, 0., 1.);
-}`
+}`;
 
 const fragment = `#version 300 es
 precision highp float;
@@ -58,17 +58,17 @@ void main(){
 
  float grain = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00583))));
  color = vec4(vec3(.014,.02,.046) + field + grain * .016, 1.);
-}`
+}`;
 
 export const distortion: Example = (stage) => {
   const mesh = stage.mesh({
     vertex,
     fragment,
     data: plane({ width: 2.4, height: 2.4, columns: 128, rows: 128 }),
-  })
+  });
 
   return ({ time, pointer }) => {
-    mesh.uniform('time', time).uniform('pointer', pointer)
-    stage.renderer.render(mesh)
-  }
-}
+    mesh.uniform('time', time).uniform('pointer', pointer);
+    stage.renderer.render(mesh);
+  };
+};

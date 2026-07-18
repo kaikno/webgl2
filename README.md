@@ -23,10 +23,10 @@ The [gallery](examples/main.ts) handles timing, input and resizing. The [stage](
 Run `npm run build` and serve the project over HTTP. With a `<canvas width="640" height="480"></canvas>` on the page, use this in a module script at the project root.
 
 ```js
-import { Renderer, Mesh, triangle } from './dist/webgl2.js'
+import { Renderer, Mesh, triangle } from './dist/webgl2.js';
 
-const renderer = new Renderer(document.querySelector('canvas'))
-const geometry = renderer.geometry(triangle())
+const renderer = new Renderer(document.querySelector('canvas'));
+const geometry = renderer.geometry(triangle());
 const program = renderer.program({
   vertex: `#version 300 es
     in vec3 position;
@@ -40,9 +40,9 @@ const program = renderer.program({
     void main() {
       color = vec4(tint, 1.0);
     }`,
-})
-const mesh = new Mesh({ geometry, program, uniforms: { tint: [0.2, 0.9, 0.7] } })
-renderer.clear().render(mesh)
+});
+const mesh = new Mesh({ geometry, program, uniforms: { tint: [0.2, 0.9, 0.7] } });
+renderer.clear().render(mesh);
 ```
 
 For a local package install, build first and run `npm pack`. Install the resulting tarball in the consuming project and import from `@kaikno/webgl2`.
@@ -50,7 +50,7 @@ For a local package install, build first and run `npm pack`. Install the resulti
 ## Rendering
 
 - Construct `Renderer` with a canvas or an existing `WebGL2RenderingContext`. Keep your own reference to the context for native calls. Canvas creation options include `alpha` (`'transparent'` or `'opaque'`) and `antialias` (`'none'` or `'multisample'`). Set `background` to an RGBA tuple for clearing. The default is transparent black.
-- Call `renderer.resize({ width, height, 'pixel-ratio': 2 })` with CSS dimensions. The ratio defaults to 1. Set CSS size separately. Reconfigure the camera's aspect ratio when the canvas changes shape.
+- Call `renderer.resize({ width, height, pixelRatio: 2 })` with CSS dimensions. The ratio defaults to 1. Set CSS size separately. Reconfigure the camera's aspect ratio when the canvas changes shape.
 - Call `renderer.clear()`, then `renderer.render(mesh)` or `renderer.render([first, second], { camera })`. Each mesh produces one draw in the order supplied. Clearing is explicit. Call these from your own animation loop when a frame changes.
 - Meshes share geometry, programs and textures. Each mesh stores its own uniforms. Change a value with `mesh.uniform('time', seconds)`. Every active custom uniform needs a value on every mesh.
 - Pass `state` to `new Mesh` for render state. Depth defaults to `'write'` (LESS, writes enabled). Use `'read'` for testing only or `'none'` to disable both. Culling supports `'none'`, `'front'` and `'back'`. Blending supports `'none'`, `'alpha'` and `'additive'`, with straight-alpha shader output. Both default to `'none'`.
@@ -87,10 +87,10 @@ const camera = new PerspectiveCamera({
   aspect: width / height,
   near: 0.1,
   far: 100,
-})
-camera.look({ eye: [0, 1, 4], target: [0, 0, 0] })
-mesh.transform.move([0, 0, -1]).rotate([0, seconds, 0]).scale([1, 2, 1])
-renderer.clear().render(mesh, { camera })
+});
+camera.look({ eye: [0, 1, 4], target: [0, 0, 0] });
+mesh.transform.move([0, 0, -1]).rotate([0, seconds, 0]).scale([1, 2, 1]);
+renderer.clear().render(mesh, { camera });
 ```
 
 Use `projection * view * model * vec4(position, 1.0)` in the vertex shader. Transform methods replace absolute values. `reset()` restores the identity. Scale is applied first, followed by X, Y and Z rotations in radians, then translation. Matrices use column-major storage and right-handed coordinates. Cameras look down negative Z from `[0, 0, 3]` by default. Perspective field of view is vertical. `OrthographicCamera` takes `left`, `right`, `bottom`, `top`, `near` and `far`. Both cameras accept new projection settings via `configure()`.
@@ -102,10 +102,10 @@ Vector and matrix operations mutate the receiver. Matrix multiplication appends 
 `renderer.texture(source, options)` takes a decoded image, canvas, image bitmap, video with a ready frame or `{ width, height, data }` with RGBA8 bytes. The application loads assets and controls playback. Call `texture.update(source)` when the pixels change. Choose `filter` from `'linear'`, `'nearest'`, `'mipmap'`, and `wrap` from `'clamp'`, `'repeat'`, `'mirror'`. The first value in each list is the default. Use `orientation: 'flip-y'` for top-down HTML sources. For image bitmaps select orientation when creating the bitmap.
 
 ```ts
-const target = renderer.target({ width: 512, height: 512, depth: 'buffer' })
-output.uniform('image', target.color)
-renderer.clear(target).render(mesh, { camera, target })
-renderer.clear().render(output)
+const target = renderer.target({ width: 512, height: 512, depth: 'buffer' });
+output.uniform('image', target.color);
+renderer.clear(target).render(mesh, { camera, target });
+renderer.clear().render(output);
 ```
 
 A target owns an RGBA8 texture and optionally a depth buffer. Resize with `target.resize({ width, height })`. Sample its color in a different pass. For feedback, alternate two targets.

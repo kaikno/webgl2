@@ -1,6 +1,6 @@
-import { gzipSync } from 'node:zlib'
+import { gzipSync } from 'node:zlib';
 
-import { build } from 'esbuild'
+import { build } from 'esbuild';
 
 async function calculateBundleSize(exports, budget) {
   const result = await build({
@@ -12,15 +12,15 @@ async function calculateBundleSize(exports, budget) {
     format: 'esm',
     minify: true,
     write: false,
-  })
+  });
 
-  const bytes = gzipSync(result.outputFiles[0].contents).length
-  console.log(`${exports} — ${bytes} bytes gzipped (target ${budget})`)
+  const bytes = gzipSync(result.outputFiles[0].contents).length;
+  console.log(`${exports} — ${bytes} bytes gzipped (target ${budget})`);
 
   if (bytes > budget) {
-    process.exitCode = 1
+    process.exitCode = 1;
   }
 }
 
-await calculateBundleSize('{Renderer, Mesh, Program, Geometry}', 8192)
-await calculateBundleSize('*', 20480)
+await calculateBundleSize('{Renderer, Mesh, Program, Geometry}', 8192);
+await calculateBundleSize('*', 20480);

@@ -1,11 +1,11 @@
-import { plane } from '../src/index.js'
-import { landscape } from './landscape.js'
-import type { Example } from './stage.js'
+import { plane } from '../src/index.js';
+import { landscape } from './landscape.js';
+import type { Example } from './stage.js';
 
 export const poster: Example = (stage) => {
   const image = stage.keep(
     stage.renderer.texture(landscape('dusk'), { orientation: 'flip-y', filter: 'mipmap' }),
-  )
+  );
 
   const mesh = stage.mesh({
     data: plane({ width: 1.5, height: 1, columns: 80, rows: 24 }),
@@ -34,7 +34,7 @@ export const poster: Example = (stage) => {
  out vec4 color;
 
  void main(){color=texture(image,coords);}`,
-  })
+  });
 
-  return ({ time }) => stage.renderer.render(mesh.uniform('time', time))
-}
+  return ({ time }) => stage.renderer.render(mesh.uniform('time', time));
+};

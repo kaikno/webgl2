@@ -1,8 +1,8 @@
-import type { Example } from './stage.js'
+import type { Example } from './stage.js';
 
 export const particles: Example = (stage) => {
-  const count = 14000
-  const seeds = Float32Array.from({ length: count * 2 }, (_, i) => (i * 0.61803398875) % 1)
+  const count = 14000;
+  const seeds = Float32Array.from({ length: count * 2 }, (_, i) => (i * 0.61803398875) % 1);
 
   const mesh = stage.mesh({
     data: { primitive: 'points', attributes: { seed: { size: 2, data: seeds } } },
@@ -39,7 +39,7 @@ export const particles: Example = (stage) => {
    float opacity = 1.-smoothstep(.0,.5,distance(gl_PointCoord,vec2(.5)));
    color=vec4(tint,opacity*.7);
  }`,
-  })
+  });
 
-  return ({ time }) => stage.renderer.render(mesh.uniform('time', time))
-}
+  return ({ time }) => stage.renderer.render(mesh.uniform('time', time));
+};

@@ -11,12 +11,13 @@
   "formatter": {
     "indentStyle": "space",
     "indentWidth": 2,
-    "lineWidth": 96
+    "lineWidth": 100
   },
   "javascript": {
     "formatter": {
+      "enabled": true,
       "quoteStyle": "single",
-      "semicolons": "asNeeded"
+      "semicolons": "always"
     }
   },
   "html": {
@@ -29,6 +30,12 @@
     "rules": {
       "preset": "recommended",
       "style": {
+        "useImportType": {
+          "level": "error",
+          "options": {
+            "style": "separatedType"
+          }
+        },
         "useBlockStatements": {
           "level": "error",
           "fix": "safe"
@@ -42,13 +49,7 @@
         "organizeImports": {
           "level": "on",
           "options": {
-            "groups": [
-              ":NODE:",
-              ":BLANK_LINE:",
-              ":PACKAGE:",
-              ":BLANK_LINE:",
-              [":ALIAS:", ":PATH:"]
-            ]
+            "groups": [":NODE:", ":BLANK_LINE:", ":PACKAGE:", ":BLANK_LINE:", [":ALIAS:", ":PATH:"]]
           }
         }
       }

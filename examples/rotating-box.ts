@@ -1,9 +1,9 @@
-import { box, PerspectiveCamera } from '../src/index.js'
-import type { Example } from './stage.js'
+import { box, PerspectiveCamera } from '../src/index.js';
+import type { Example } from './stage.js';
 
 export const cube: Example = (stage) => {
-  const lens = { fov: 1, aspect: 1, near: 0.1, far: 20 }
-  const camera = new PerspectiveCamera(lens)
+  const lens = { fov: 1, aspect: 1, near: 0.1, far: 20 };
+  const camera = new PerspectiveCamera(lens);
 
   const mesh = stage.mesh({
     data: box(),
@@ -37,18 +37,16 @@ export const cube: Example = (stage) => {
    vec3 tint = mix(vec3(.08,.025,.32),vec3(.3,1.,.95),light*light);
    color=vec4(tint*(.55+.45*coords.y)+rim*.5,1.);
  }`,
-  })
+  });
 
   return ({ time, pointer, width, height }) => {
-    const aspect = width / height
-    camera.configure({ ...lens, aspect })
+    const aspect = width / height;
+    camera.configure({ ...lens, aspect });
 
-    const size = Math.min(1, aspect)
-    mesh.transform.scale([size, size, size])
-    mesh.transform
-      .move([0, 0.14, 0])
-      .rotate([pointer[1] - 0.25, time * 0.55 + pointer[0], 0.22])
+    const size = Math.min(1, aspect);
+    mesh.transform.scale([size, size, size]);
+    mesh.transform.move([0, 0.14, 0]).rotate([pointer[1] - 0.25, time * 0.55 + pointer[0], 0.22]);
 
-    stage.renderer.render(mesh, { camera })
-  }
-}
+    stage.renderer.render(mesh, { camera });
+  };
+};
