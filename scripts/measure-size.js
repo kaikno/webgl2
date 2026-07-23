@@ -2,10 +2,10 @@ import { gzipSync } from 'node:zlib';
 
 import { build } from 'esbuild';
 
-async function calculateBundleSize(exports, budget) {
+async function calculateBundleSize(exportList, budgetBytes) {
   const result = await build({
     stdin: {
-      contents: `export ${exports} from './src/index.ts'`,
+      contents: `export ${exportList} from './src/index.ts'`,
       resolveDir: process.cwd(),
     },
     bundle: true,
@@ -15,9 +15,9 @@ async function calculateBundleSize(exports, budget) {
   });
 
   const bytes = gzipSync(result.outputFiles[0].contents).length;
-  console.log(`${exports} — ${bytes} bytes gzipped (target ${budget})`);
+  console.log(`${exportList} — ${bytes} bytes gzipped (target ${budgetBytes})`);
 
-  if (bytes > budget) {
+  if (bytes > budgetBytes) {
     process.exitCode = 1;
   }
 }

@@ -13,17 +13,17 @@ export class Transform {
   private pose = createDefaultPose();
   private readonly matrix = new Matrix4();
 
-  move(position: Coordinates) {
+  moveTo(position: Coordinates) {
     this.pose.position = [...position];
     return this;
   }
 
-  rotate(rotation: Coordinates) {
-    this.pose.rotation = [...rotation];
+  rotateTo(eulerRadians: Coordinates) {
+    this.pose.rotation = [...eulerRadians];
     return this;
   }
 
-  scale(factors: Coordinates) {
+  scaleTo(factors: Coordinates) {
     this.pose.scale = [...factors];
     return this;
   }
@@ -33,7 +33,7 @@ export class Transform {
     return this;
   }
 
-  write(destination: Float32Array = new Float32Array(16)) {
-    return this.matrix.compose(this.pose).write(destination);
+  writeModelMatrix(destination: Float32Array = new Float32Array(16)) {
+    return this.matrix.compose(this.pose).toFloat32Array(destination);
   }
 }

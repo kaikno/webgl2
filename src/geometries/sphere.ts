@@ -1,4 +1,4 @@
-import { dimension, Surface, segments } from './surface.js';
+import { Surface, validateDimension, validateSegmentCount } from './surface.js';
 
 export interface SphereOptions {
   radius?: number;
@@ -6,13 +6,13 @@ export interface SphereOptions {
   rows?: number;
 }
 
-export function sphere(options: SphereOptions = {}) {
-  const radius = dimension(options.radius ?? 1);
-  const columns = segments(options.columns ?? 32, 3);
-  const rows = segments(options.rows ?? 16, 2);
+export function createSphere(options: SphereOptions = {}) {
+  const radius = validateDimension(options.radius ?? 1);
+  const columns = validateSegmentCount(options.columns ?? 32, 3);
+  const rows = validateSegmentCount(options.rows ?? 16, 2);
 
   const surface = new Surface();
-  surface.grid({ columns, rows }, (u, v) => {
+  surface.appendGrid({ columns, rows }, (u, v) => {
     const latitude = (v - 0.5) * Math.PI;
     const longitude = u * 2 * Math.PI;
 
@@ -20,8 +20,8 @@ export function sphere(options: SphereOptions = {}) {
     const y = Math.sin(latitude);
     const z = Math.cos(latitude) * Math.cos(longitude);
 
-    surface.vertex([radius * x, radius * y, radius * z], [x, y, z], [u, v]);
+    surface.appendVertex([radius * x, radius * y, radius * z], [x, y, z], [u, v]);
   });
 
-  return surface.build();
+  return surface.buildVertexData();
 }

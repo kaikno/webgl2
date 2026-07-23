@@ -1,14 +1,17 @@
-import { plane } from '../src/index.js';
-import { landscape } from './landscape.js';
+import { createPlane } from '../src/index.js';
+import { createLandscape } from './landscape.js';
 import type { Example } from './stage.js';
 
-export const poster: Example = (stage) => {
-  const image = stage.keep(
-    stage.renderer.texture(landscape('dusk'), { orientation: 'flip-y', filter: 'mipmap' }),
+export const createTextureExample: Example = (stage) => {
+  const image = stage.trackResource(
+    stage.renderer.createTexture(createLandscape('dusk'), {
+      orientation: 'flip-y',
+      filter: 'mipmap',
+    }),
   );
 
-  const mesh = stage.mesh({
-    data: plane({ width: 1.5, height: 1, columns: 80, rows: 24 }),
+  const mesh = stage.createMesh({
+    data: createPlane({ width: 1.5, height: 1, columns: 80, rows: 24 }),
     uniforms: { image },
 
     vertex: `#version 300 es
@@ -36,5 +39,5 @@ export const poster: Example = (stage) => {
  void main(){color=texture(image,coords);}`,
   });
 
-  return ({ time }) => stage.renderer.render(mesh.uniform('time', time));
+  return ({ time }) => stage.renderer.render(mesh.setUniform('time', time));
 };

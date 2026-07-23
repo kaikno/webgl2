@@ -1,9 +1,9 @@
-import { triangle } from '../src/index.js';
+import { createTriangle } from '../src/index.js';
 import type { Example } from './stage.js';
 
-export const basic: Example = (stage) => {
-  const mesh = stage.mesh({
-    data: triangle(),
+export const createTriangleExample: Example = (stage) => {
+  const mesh = stage.createMesh({
+    data: createTriangle(),
 
     vertex: `#version 300 es
  in vec3 position;

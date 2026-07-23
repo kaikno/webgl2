@@ -37,15 +37,15 @@ export class Mesh {
     };
   }
 
-  uniform(name: string, value: Uniform) {
-    this.instance.uniforms[name] = value;
+  setUniform(uniformName: string, value: Uniform) {
+    this.instance.uniforms[uniformName] = value;
     return this;
   }
 
   draw(gl: GL, frame: Frame) {
     applyRenderState(gl, this.state);
 
-    const layout = this.program.use(gl, frame, this.instance);
+    const layout = this.program.bindForDraw(gl, frame, this.instance);
     this.geometry.draw(gl, layout);
   }
 }

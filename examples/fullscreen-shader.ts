@@ -1,11 +1,11 @@
-import { fullscreen } from '../src/index.js';
+import { createFullscreenTriangle } from '../src/index.js';
 import type { Example } from './stage.js';
-import { screen } from './stage.js';
+import { fullscreenVertexShader } from './stage.js';
 
-export const rings: Example = (stage) => {
-  const mesh = stage.mesh({
-    vertex: screen,
-    data: fullscreen(),
+export const createRingsExample: Example = (stage) => {
+  const mesh = stage.createMesh({
+    vertex: fullscreenVertexShader,
+    data: createFullscreenTriangle(),
     fragment: `#version 300 es
  precision highp float;
  in vec2 coords;
@@ -29,5 +29,5 @@ export const rings: Example = (stage) => {
   });
 
   return ({ time, pointer }) =>
-    stage.renderer.render(mesh.uniform('time', time).uniform('pointer', pointer));
+    stage.renderer.render(mesh.setUniform('time', time).setUniform('pointer', pointer));
 };

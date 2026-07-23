@@ -1,4 +1,4 @@
-export function landscape(theme: 'dusk' | 'dawn') {
+export function createLandscape(theme: 'dusk' | 'dawn') {
   const canvas = document.createElement('canvas');
   canvas.width = 900;
   canvas.height = 600;
@@ -19,24 +19,28 @@ export function landscape(theme: 'dusk' | 'dawn') {
   context.arc(theme === 'dusk' ? 550 : 330, 245, 95, 0, Math.PI * 2);
   context.fill();
 
-  for (let layer = 0; layer < 7; layer++) {
-    ridge(context, layer, theme);
+  for (let layerIndex = 0; layerIndex < 7; layerIndex++) {
+    drawRidge(context, layerIndex, theme);
   }
 
   return canvas;
 }
 
-function ridge(context: CanvasRenderingContext2D, layer: number, theme: string) {
+function drawRidge(context: CanvasRenderingContext2D, layerIndex: number, theme: string) {
   const offset = theme === 'dusk' ? 0 : 2;
-  context.fillStyle = `hsl(${268 + layer * 6 - offset * 32} 48% ${48 - layer * 6}%)`;
+  context.fillStyle = `hsl(${268 + layerIndex * 6 - offset * 32} 48% ${48 - layerIndex * 6}%)`;
   context.beginPath();
   context.moveTo(0, 600);
 
   for (let x = 0; x <= 900; x++) {
-    const t = x / 120 + layer + offset;
+    const phase = x / 120 + layerIndex + offset;
     context.lineTo(
       x,
-      320 + layer * 37 + 34 * Math.sin(t) + 12 * Math.cos(2.4 * t) + 4 * Math.cos(7 * t),
+      320 +
+        layerIndex * 37 +
+        34 * Math.sin(phase) +
+        12 * Math.cos(2.4 * phase) +
+        4 * Math.cos(7 * phase),
     );
   }
 

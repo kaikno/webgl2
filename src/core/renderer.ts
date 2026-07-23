@@ -31,13 +31,16 @@ export class Renderer {
   private readonly resources: Resources;
   private readonly background: readonly [number, number, number, number];
 
-  constructor(source: HTMLCanvasElement | GL, options: RendererOptions = {}) {
+  constructor(canvasOrContext: HTMLCanvasElement | GL, options: RendererOptions = {}) {
     const contextOptions: WebGLContextAttributes = {
       alpha: options.alpha !== 'opaque',
       antialias: options.antialias === 'multisample',
     };
 
-    const gl = 'getContext' in source ? source.getContext('webgl2', contextOptions) : source;
+    const gl =
+      'getContext' in canvasOrContext
+        ? canvasOrContext.getContext('webgl2', contextOptions)
+        : canvasOrContext;
     if (!gl) {
       throw new Error('WebGL2 is unavailable');
     }
@@ -47,37 +50,37 @@ export class Renderer {
     this.background = options.background ?? [0, 0, 0, 0];
   }
 
-  program(options: ProgramOptions) {
-    this.resources.check(this.gl);
+  createProgram(options: ProgramOptions) {
+    this.resources.assertUsable(this.gl);
     return new Program(this.gl, options);
   }
 
-  geometry(data: VertexData) {
-    this.resources.check(this.gl);
-    return new Geometry(this.gl, data);
+  createGeometry(vertexData: VertexData) {
+    this.resources.assertUsable(this.gl);
+    return new Geometry(this.gl, vertexData);
   }
 
-  texture(source: Source, options?: TextureOptions) {
-    this.resources.check(this.gl);
+  createTexture(source: Source, options?: TextureOptions) {
+    this.resources.assertUsable(this.gl);
     return new Texture(this.gl, source, options);
   }
 
-  target(options: TargetOptions) {
-    this.resources.check(this.gl);
+  createRenderTarget(options: TargetOptions) {
+    this.resources.assertUsable(this.gl);
     return new RenderTarget(this.gl, options);
   }
 
   resize(size: CanvasSize) {
     const gl = this.gl;
-    this.resources.check(gl);
+    this.resources.assertUsable(gl);
 
-    const ratio = size.pixelRatio ?? 1;
-    if (!(size.width > 0 && size.height > 0 && ratio > 0)) {
+    const pixelRatio = size.pixelRatio ?? 1;
+    if (!(size.width > 0 && size.height > 0 && pixelRatio > 0)) {
       throw new RangeError('Expected positive canvas size and pixel ratio');
     }
 
-    const width = Math.round(size.width * ratio);
-    const height = Math.round(size.height * ratio);
+    const width = Math.round(size.width * pixelRatio);
+    const height = Math.round(size.height * pixelRatio);
     validateDimensions({ width, height });
 
     if (gl.canvas.width !== width) {
@@ -88,16 +91,16 @@ export class Renderer {
       gl.canvas.height = height;
     }
 
-    this.bind();
+    this.bindRenderTarget();
     return this;
   }
 
-  private bind(target?: RenderTarget) {
+  private bindRenderTarget(target?: RenderTarget) {
     const gl = this.gl;
-    this.resources.check(gl);
+    this.resources.assertUsable(gl);
 
     if (target) {
-      return target.bind(gl);
+      return target.bindFramebuffer(gl);
     }
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -110,7 +113,7 @@ export class Renderer {
 
   clear(target?: RenderTarget) {
     const gl = this.gl;
-    this.bind(target);
+    this.bindRenderTarget(target);
 
     gl.clearColor(...this.background);
     gl.clearDepth(1);
@@ -120,20 +123,20 @@ export class Renderer {
     return this;
   }
 
-  render(objects: Mesh | readonly Mesh[], { camera, target }: Pass = {}) {
+  render(meshes: Mesh | readonly Mesh[], { camera, target }: Pass = {}) {
     const frame = {
       camera,
-      size: this.bind(target),
+      size: this.bindRenderTarget(target),
       attachment: target?.color,
     };
 
     try {
-      if ('draw' in objects) {
-        objects.draw(this.gl, frame);
+      if ('draw' in meshes) {
+        meshes.draw(this.gl, frame);
         return this;
       }
 
-      for (const mesh of objects) {
+      for (const mesh of meshes) {
         mesh.draw(this.gl, frame);
       }
     } finally {

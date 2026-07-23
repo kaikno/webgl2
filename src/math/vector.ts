@@ -4,20 +4,20 @@ abstract class Vector<N extends 2 | 3> {
     protected readonly components: Float32Array,
   ) {}
 
-  write(destination: Float32Array = new Float32Array(this.size)) {
+  toFloat32Array(destination: Float32Array = new Float32Array(this.size)) {
     destination.set(this.components);
     return destination;
   }
 
   add(other: this) {
-    return this.combine(other, 1);
+    return this.addScaledVector(other, 1);
   }
 
   subtract(other: this) {
-    return this.combine(other, -1);
+    return this.addScaledVector(other, -1);
   }
 
-  private combine(other: this, weight: number) {
+  private addScaledVector(other: this, weight: number) {
     for (let i = 0; i < this.components.length; i++) {
       this.components[i] += other.components[i] * weight;
     }
@@ -57,19 +57,19 @@ abstract class Vector<N extends 2 | 3> {
     return this.scale(1 / magnitude);
   }
 
-  distance(other: this) {
-    let sum = 0;
+  distanceTo(point: this) {
+    let squaredDistance = 0;
 
     for (let i = 0; i < this.components.length; i++) {
-      sum += (this.components[i] - other.components[i]) ** 2;
+      squaredDistance += (this.components[i] - point.components[i]) ** 2;
     }
 
-    return Math.sqrt(sum);
+    return Math.sqrt(squaredDistance);
   }
 
-  interpolate(other: this, amount: number) {
+  interpolate(target: this, fraction: number) {
     for (let i = 0; i < this.components.length; i++) {
-      this.components[i] += (other.components[i] - this.components[i]) * amount;
+      this.components[i] += (target.components[i] - this.components[i]) * fraction;
     }
 
     return this;
@@ -88,12 +88,12 @@ export class Vector3 extends Vector<3> {
   }
 
   cross(other: Vector3) {
-    const [x, y, z] = this.components;
-    const [a, b, c] = other.components;
+    const [ax, ay, az] = this.components;
+    const [bx, by, bz] = other.components;
 
-    this.components[0] = y * c - z * b;
-    this.components[1] = z * a - x * c;
-    this.components[2] = x * b - y * a;
+    this.components[0] = ay * bz - az * by;
+    this.components[1] = az * bx - ax * bz;
+    this.components[2] = ax * by - ay * bx;
 
     return this;
   }

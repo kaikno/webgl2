@@ -1,4 +1,4 @@
-import { dimension, Surface } from './surface.js';
+import { Surface, validateDimension } from './surface.js';
 
 export interface BoxOptions {
   width?: number;
@@ -8,28 +8,28 @@ export interface BoxOptions {
 
 type Point = [number, number, number];
 
-export function box({ width = 1, height = 1, depth = 1 }: BoxOptions = {}) {
-  const half = [width, height, depth].map((value) => dimension(value) / 2);
+export function createBox({ width = 1, height = 1, depth = 1 }: BoxOptions = {}) {
+  const halfExtents = [width, height, depth].map((value) => validateDimension(value) / 2);
   const surface = new Surface();
 
   for (let axis = 0; axis < 3; axis++) {
     for (const side of [-1, 1]) {
-      surface.grid({ columns: 1, rows: 1 }, (u, v) => {
+      surface.appendGrid({ columns: 1, rows: 1 }, (u, v) => {
         const normal: Point = [0, 0, 0];
         normal[axis] = side;
 
-        const horizontal = (axis + 1) % 3;
-        const vertical = (axis + 2) % 3;
+        const horizontalAxis = (axis + 1) % 3;
+        const verticalAxis = (axis + 2) % 3;
         const position: Point = [0, 0, 0];
 
-        position[axis] = side * half[axis];
-        position[horizontal] = side * (2 * u - 1) * half[horizontal];
-        position[vertical] = (2 * v - 1) * half[vertical];
+        position[axis] = side * halfExtents[axis];
+        position[horizontalAxis] = side * (2 * u - 1) * halfExtents[horizontalAxis];
+        position[verticalAxis] = (2 * v - 1) * halfExtents[verticalAxis];
 
-        surface.vertex(position, normal, [u, v]);
+        surface.appendVertex(position, normal, [u, v]);
       });
     }
   }
 
-  return surface.build();
+  return surface.buildVertexData();
 }

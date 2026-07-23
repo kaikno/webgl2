@@ -1,4 +1,4 @@
-import { dimension, Surface, segments } from './surface.js';
+import { Surface, validateDimension, validateSegmentCount } from './surface.js';
 
 export interface PlaneOptions {
   width?: number;
@@ -7,16 +7,16 @@ export interface PlaneOptions {
   rows?: number;
 }
 
-export function plane(options: PlaneOptions = {}) {
-  const width = dimension(options.width ?? 1);
-  const height = dimension(options.height ?? 1);
-  const columns = segments(options.columns ?? 1);
-  const rows = segments(options.rows ?? 1);
+export function createPlane(options: PlaneOptions = {}) {
+  const width = validateDimension(options.width ?? 1);
+  const height = validateDimension(options.height ?? 1);
+  const columns = validateSegmentCount(options.columns ?? 1);
+  const rows = validateSegmentCount(options.rows ?? 1);
 
   const surface = new Surface();
-  surface.grid({ columns, rows }, (u, v) => {
-    surface.vertex([(u - 0.5) * width, (v - 0.5) * height, 0], [0, 0, 1], [u, v]);
+  surface.appendGrid({ columns, rows }, (u, v) => {
+    surface.appendVertex([(u - 0.5) * width, (v - 0.5) * height, 0], [0, 0, 1], [u, v]);
   });
 
-  return surface.build();
+  return surface.buildVertexData();
 }

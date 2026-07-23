@@ -9,8 +9,8 @@ export interface TargetOptions extends Dimensions {
 
 export class RenderTarget {
   private readonly resources: Resources;
-  private readonly frame: WebGLFramebuffer;
-  private readonly depth?: WebGLRenderbuffer;
+  private readonly framebuffer: WebGLFramebuffer;
+  private readonly depthBuffer?: WebGLRenderbuffer;
   private size: Dimensions;
 
   readonly color: Texture;
@@ -24,29 +24,35 @@ export class RenderTarget {
     this.resources = new Resources(gl);
     this.size = { width: options.width, height: options.height };
 
-    this.frame = this.resources.own(gl.createFramebuffer(), (value) => gl.deleteFramebuffer(value));
-
-    this.color = this.resources.initialize(() =>
-      this.resources.own(new Texture(gl, { ...this.size, data: null }), (value) => value.dispose()),
+    this.framebuffer = this.resources.track(gl.createFramebuffer(), (value) =>
+      gl.deleteFramebuffer(value),
     );
 
-    this.depth = this.resources.initialize(() => {
+    this.color = this.resources.initialize(() =>
+      this.resources.track(new Texture(gl, { ...this.size, data: null }), (value) =>
+        value.dispose(),
+      ),
+    );
+
+    this.depthBuffer = this.resources.initialize(() => {
       if (options.depth === 'buffer') {
-        return this.resources.own(gl.createRenderbuffer(), (value) => gl.deleteRenderbuffer(value));
+        return this.resources.track(gl.createRenderbuffer(), (value) =>
+          gl.deleteRenderbuffer(value),
+        );
       }
     });
 
-    this.resources.initialize(() => this.configure());
+    this.resources.initialize(() => this.configureFramebuffer());
   }
 
-  private configure() {
+  private configureFramebuffer() {
     const gl = this.gl;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.frame);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.framebuffer);
 
     try {
-      this.color.attach(gl);
-      if (this.depth) {
-        this.attach(this.depth);
+      this.color.attachToFramebuffer(gl);
+      if (this.depthBuffer) {
+        this.attachDepthBuffer(this.depthBuffer);
       }
 
       const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
@@ -58,10 +64,10 @@ export class RenderTarget {
     }
   }
 
-  private attach(depth: WebGLRenderbuffer) {
+  private attachDepthBuffer(depthBuffer: WebGLRenderbuffer) {
     const gl = this.gl;
 
-    gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, depthBuffer);
     gl.renderbufferStorage(
       gl.RENDERBUFFER,
       gl.DEPTH_COMPONENT16,
@@ -69,27 +75,27 @@ export class RenderTarget {
       this.size.height,
     );
 
-    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depthBuffer);
     gl.bindRenderbuffer(gl.RENDERBUFFER, null);
   }
 
   resize(size: Dimensions) {
-    this.resources.check(this.gl);
+    this.resources.assertUsable(this.gl);
     validateDimensions(size);
 
     this.resources.initialize(() => {
       this.size = { width: size.width, height: size.height };
-      this.color.update({ ...this.size, data: null });
-      this.configure();
+      this.color.upload({ ...this.size, data: null });
+      this.configureFramebuffer();
     });
 
     return this;
   }
 
-  bind(gl: GL) {
-    this.resources.check(gl);
+  bindFramebuffer(gl: GL) {
+    this.resources.assertUsable(gl);
 
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.frame);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.framebuffer);
     gl.viewport(0, 0, this.size.width, this.size.height);
 
     return this.size;

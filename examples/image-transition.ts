@@ -1,18 +1,22 @@
-import { fullscreen } from '../src/index.js';
-import { landscape } from './landscape.js';
+import { createFullscreenTriangle } from '../src/index.js';
+import { createLandscape } from './landscape.js';
 import type { Example } from './stage.js';
-import { screen } from './stage.js';
+import { fullscreenVertexShader } from './stage.js';
 
-export const transition: Example = (stage) => {
+export const createTransitionExample: Example = (stage) => {
   const { renderer } = stage;
-  const target = stage.keep(renderer.target({ width: 900, height: 600 }));
-  const from = stage.keep(renderer.texture(landscape('dusk'), { orientation: 'flip-y' }));
-  const to = stage.keep(renderer.texture(landscape('dawn'), { orientation: 'flip-y' }));
+  const target = stage.trackResource(renderer.createRenderTarget({ width: 900, height: 600 }));
+  const duskTexture = stage.trackResource(
+    renderer.createTexture(createLandscape('dusk'), { orientation: 'flip-y' }),
+  );
+  const dawnTexture = stage.trackResource(
+    renderer.createTexture(createLandscape('dawn'), { orientation: 'flip-y' }),
+  );
 
-  const mix = stage.mesh({
-    data: fullscreen(),
-    vertex: screen,
-    uniforms: { first: from, second: to },
+  const transitionMesh = stage.createMesh({
+    data: createFullscreenTriangle(),
+    vertex: fullscreenVertexShader,
+    uniforms: { first: duskTexture, second: dawnTexture },
     fragment: `#version 300 es
  precision highp float;
  in vec2 coords;
@@ -29,9 +33,9 @@ export const transition: Example = (stage) => {
  }`,
   });
 
-  const output = stage.mesh({
-    data: fullscreen(),
-    vertex: screen,
+  const outputMesh = stage.createMesh({
+    data: createFullscreenTriangle(),
+    vertex: fullscreenVertexShader,
     uniforms: { image: target.color },
     fragment: `#version 300 es
  precision highp float;
@@ -50,9 +54,9 @@ export const transition: Example = (stage) => {
   });
 
   return ({ time }) => {
-    mix.uniform('progress', 0.5 + 0.8 * Math.sin(time * 0.8));
-    renderer.clear(target).render(mix, { target });
+    transitionMesh.setUniform('progress', 0.5 + 0.8 * Math.sin(time * 0.8));
+    renderer.clear(target).render(transitionMesh, { target });
 
-    renderer.render(output);
+    renderer.render(outputMesh);
   };
 };

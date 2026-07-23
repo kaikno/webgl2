@@ -3,15 +3,20 @@ import { gallery } from './gallery.js';
 import type { Draw, Frame } from './stage.js';
 import { Stage } from './stage.js';
 
-const canvas = document.querySelector<HTMLCanvasElement>('canvas');
-const navigation = document.querySelector<HTMLElement>('nav');
-if (!canvas) {
-  throw new Error('Element missing');
-}
-if (!navigation) {
-  throw new Error('Element missing');
+function findGalleryElements() {
+  const canvas = document.querySelector<HTMLCanvasElement>('canvas');
+  const navigation = document.querySelector<HTMLElement>('nav');
+  if (!canvas) {
+    throw new Error('Element missing');
+  }
+  if (!navigation) {
+    throw new Error('Element missing');
+  }
+
+  return { canvas, navigation };
 }
 
+const { canvas, navigation } = findGalleryElements();
 const renderer = new Renderer(canvas, {
   antialias: 'multisample',
 });
@@ -24,32 +29,32 @@ const frame: Frame = {
   pointer: [0.5, 0.5],
 };
 
-let draw: Draw | undefined;
-let last = 0;
+let drawExample: Draw | undefined;
+let previousTimeMs = 0;
 
-function select() {
-  const index = Math.max(
+function selectExample() {
+  const exampleIndex = Math.max(
     0,
     gallery.findIndex((example) => location.hash === `#${example.id}`),
   );
-  const example = gallery[index];
+  const example = gallery[exampleIndex];
 
   stage.dispose();
-  draw = example.create(stage);
+  drawExample = example.create(stage);
 
-  for (const link of navigation!.children) {
+  for (const link of navigation.children) {
     link.removeAttribute('aria-current');
   }
 
-  const active = navigation!.children[index];
-  active.setAttribute('aria-current', 'page');
+  const activeLink = navigation.children[exampleIndex];
+  activeLink.setAttribute('aria-current', 'page');
 
-  paint();
+  renderFrame();
 }
 
-function resize() {
-  frame.width = canvas!.clientWidth;
-  frame.height = canvas!.clientHeight;
+function resizeCanvas() {
+  frame.width = canvas.clientWidth;
+  frame.height = canvas.clientHeight;
 
   renderer.resize({
     width: frame.width,
@@ -57,21 +62,21 @@ function resize() {
     pixelRatio: Math.min(devicePixelRatio, 2),
   });
 
-  if (draw) {
-    paint();
+  if (drawExample) {
+    renderFrame();
   }
 }
 
-function paint() {
+function renderFrame() {
   renderer.clear();
-  draw?.(frame);
+  drawExample?.(frame);
 }
 
-function animate(now: number) {
-  frame.time += Math.min(0.05, (now - last) / 1000);
-  last = now;
-  paint();
-  requestAnimationFrame(animate);
+function animateFrame(timestampMs: number) {
+  frame.time += Math.min(0.05, (timestampMs - previousTimeMs) / 1000);
+  previousTimeMs = timestampMs;
+  renderFrame();
+  requestAnimationFrame(animateFrame);
 }
 
 for (const { id, label } of gallery) {
@@ -85,16 +90,16 @@ window.addEventListener('pointermove', (event) => {
   frame.pointer[0] = event.clientX / frame.width;
   frame.pointer[1] = 1 - event.clientY / frame.height;
 
-  paint();
+  renderFrame();
 });
 
-window.addEventListener('hashchange', select);
-window.addEventListener('resize', resize);
+window.addEventListener('hashchange', selectExample);
+window.addEventListener('resize', resizeCanvas);
 
-resize();
-select();
+resizeCanvas();
+selectExample();
 
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  last = performance.now();
-  requestAnimationFrame(animate);
+  previousTimeMs = performance.now();
+  requestAnimationFrame(animateFrame);
 }

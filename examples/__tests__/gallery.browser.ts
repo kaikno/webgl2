@@ -16,18 +16,18 @@ const stage = new Stage(renderer);
 
 for (const example of gallery) {
   it(`draws ${example.id}`, () => {
-    const draw = example.create(stage);
+    const drawExample = example.create(stage);
 
     for (const time of [0, 1.5]) {
       renderer.clear();
-      draw({ time, pointer: [0.4, 0.6], width: 160, height: 100 });
+      drawExample({ time, pointer: [0.4, 0.6], width: 160, height: 100 });
 
       const pixels = new Uint8Array(160 * 100 * 4);
       gl.readPixels(0, 0, 160, 100, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
       expect(gl.getError()).toBe(gl.NO_ERROR);
 
-      const red = pixels.filter((_, i) => i % 4 === 0);
-      expect(Math.max(...red) - Math.min(...red)).toBeGreaterThan(20);
+      const redChannel = pixels.filter((_, i) => i % 4 === 0);
+      expect(Math.max(...redChannel) - Math.min(...redChannel)).toBeGreaterThan(20);
     }
 
     stage.dispose();

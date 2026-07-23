@@ -5,7 +5,7 @@ export interface Sources {
   fragment: string;
 }
 
-function compile(gl: GL, stage: 'vertex' | 'fragment', source: string) {
+function compileShader(gl: GL, stage: 'vertex' | 'fragment', source: string) {
   const shader = gl.createShader(stage === 'vertex' ? gl.VERTEX_SHADER : gl.FRAGMENT_SHADER);
   if (!shader) {
     throw new Error(`Cannot create ${stage} shader`);
@@ -18,16 +18,18 @@ function compile(gl: GL, stage: 'vertex' | 'fragment', source: string) {
     return shader;
   }
 
-  const log = gl.getShaderInfoLog(shader);
+  const compilerLog = gl.getShaderInfoLog(shader);
   gl.deleteShader(shader);
 
-  const lines = source.split('\n').map((line, i) => `${i + 1} | ${line}`);
-  throw new Error(`${stage} shader compilation failed: ${log}\n${lines.join('\n')}`);
+  const numberedLines = source.split('\n').map((line, lineIndex) => `${lineIndex + 1} | ${line}`);
+  throw new Error(
+    `${stage} shader compilation failed: ${compilerLog}\n${numberedLines.join('\n')}`,
+  );
 }
 
-export function link(gl: GL, program: WebGLProgram, sources: Sources) {
+export function linkProgram(gl: GL, program: WebGLProgram, sources: Sources) {
   for (const stage of ['vertex', 'fragment'] as const) {
-    const shader = compile(gl, stage, sources[stage]);
+    const shader = compileShader(gl, stage, sources[stage]);
     gl.attachShader(program, shader);
     gl.deleteShader(shader);
   }

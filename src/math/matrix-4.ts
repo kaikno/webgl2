@@ -34,29 +34,29 @@ export class Matrix4 {
   private readonly data = new Float32Array(16);
 
   constructor() {
-    this.identity();
+    this.setIdentity();
   }
 
-  write(destination: Float32Array = new Float32Array(16)) {
+  toFloat32Array(destination: Float32Array = new Float32Array(16)) {
     destination.set(this.data);
     return destination;
   }
 
-  identity() {
+  setIdentity() {
     this.data.fill(0);
     this.data[0] = this.data[5] = this.data[10] = this.data[15] = 1;
     return this;
   }
 
-  multiply(other: Matrix4) {
+  multiply(right: Matrix4) {
     const product = new Float32Array(16);
 
-    for (let i = 0; i < 16; i++) {
-      const row = i % 4,
-        column = i - row;
+    for (let index = 0; index < 16; index++) {
+      const row = index % 4,
+        columnOffset = index - row;
 
       for (let k = 0; k < 4; k++) {
-        product[i] += this.data[row + k * 4] * other.data[column + k];
+        product[index] += this.data[row + k * 4] * right.data[columnOffset + k];
       }
     }
 
@@ -66,13 +66,13 @@ export class Matrix4 {
 
   transpose() {
     for (let row = 0; row < 4; row++) {
-      for (let col = 0; col < row; col++) {
-        const a = row + 4 * col;
-        const b = col + 4 * row;
+      for (let column = 0; column < row; column++) {
+        const index = row + 4 * column;
+        const transposedIndex = column + 4 * row;
 
-        const value = this.data[a];
-        this.data[a] = this.data[b];
-        this.data[b] = value;
+        const value = this.data[index];
+        this.data[index] = this.data[transposedIndex];
+        this.data[transposedIndex] = value;
       }
     }
 
@@ -81,13 +81,13 @@ export class Matrix4 {
 
   invert() {
     const rows = Array.from({ length: 4 }, (_, row) =>
-      Array.from({ length: 8 }, (_, col) =>
-        col < 4 ? this.data[row + 4 * col] : Number(col - 4 === row),
+      Array.from({ length: 8 }, (_, column) =>
+        column < 4 ? this.data[row + 4 * column] : Number(column - 4 === row),
       ),
     );
 
     for (let i = 0; i < 4; i++) {
-      eliminate(rows, i);
+      eliminateColumn(rows, i);
     }
 
     for (let i = 0; i < 16; i++) {
@@ -97,9 +97,9 @@ export class Matrix4 {
     return this;
   }
 
-  translate(position: Coordinates) {
+  translate(offset: Coordinates) {
     const translation = new Matrix4();
-    translation.data.set(position, 12);
+    translation.data.set(offset, 12);
     return this.multiply(translation);
   }
 
@@ -111,10 +111,10 @@ export class Matrix4 {
     return this;
   }
 
-  rotate(rotation: Coordinates) {
+  rotate(eulerRadians: Coordinates) {
     return this.multiply(
       new Matrix4().compose({
-        rotation,
+        rotation: eulerRadians,
         position: [0, 0, 0],
         scale: [1, 1, 1],
       }),
@@ -132,25 +132,25 @@ export class Matrix4 {
     const sy = Math.sin(y);
     const sz = Math.sin(z);
 
-    const m = this.identity().data;
+    const matrix = this.setIdentity().data;
 
-    m[0] = cz * cy;
-    m[1] = sz * cy;
-    m[2] = -sy;
+    matrix[0] = cz * cy;
+    matrix[1] = sz * cy;
+    matrix[2] = -sy;
 
-    m[4] = cz * sy * sx - sz * cx;
-    m[5] = sz * sy * sx + cz * cx;
-    m[6] = cy * sx;
+    matrix[4] = cz * sy * sx - sz * cx;
+    matrix[5] = sz * sy * sx + cz * cx;
+    matrix[6] = cy * sx;
 
-    m[8] = cz * sy * cx + sz * sx;
-    m[9] = sz * sy * cx - cz * sx;
-    m[10] = cy * cx;
+    matrix[8] = cz * sy * cx + sz * sx;
+    matrix[9] = sz * sy * cx - cz * sx;
+    matrix[10] = cy * cx;
 
-    m.set(position, 12);
+    matrix.set(position, 12);
     return this.scale(scale);
   }
 
-  perspective({ fov, aspect, near, far }: Perspective) {
+  setPerspective({ fov, aspect, near, far }: Perspective) {
     if (
       ![fov, aspect, near, far].every(Number.isFinite) ||
       !(aspect > 0 && fov > 0 && fov < Math.PI && near > 0 && near < far)
@@ -158,21 +158,21 @@ export class Matrix4 {
       throw new RangeError('Invalid perspective frustum');
     }
 
-    const f = 1 / Math.tan(fov / 2);
-    const m = this.identity().data;
+    const focalLength = 1 / Math.tan(fov / 2);
+    const matrix = this.setIdentity().data;
 
-    m[0] = f / aspect;
-    m[5] = f;
+    matrix[0] = focalLength / aspect;
+    matrix[5] = focalLength;
 
-    m[10] = (far + near) / (near - far);
-    m[11] = -1;
-    m[14] = (2 * far * near) / (near - far);
-    m[15] = 0;
+    matrix[10] = (far + near) / (near - far);
+    matrix[11] = -1;
+    matrix[14] = (2 * far * near) / (near - far);
+    matrix[15] = 0;
 
     return this;
   }
 
-  orthographic({ left, right, bottom, top, near, far }: Bounds) {
+  setOrthographic({ left, right, bottom, top, near, far }: Bounds) {
     if (
       ![left, right, bottom, top, near, far].every(Number.isFinite) ||
       !(right > left && top > bottom && far > near)
@@ -180,63 +180,63 @@ export class Matrix4 {
       throw new RangeError('Invalid orthographic bounds');
     }
 
-    const m = this.identity().data;
+    const matrix = this.setIdentity().data;
 
-    m[0] = 2 / (right - left);
-    m[5] = 2 / (top - bottom);
-    m[10] = 2 / (near - far);
+    matrix[0] = 2 / (right - left);
+    matrix[5] = 2 / (top - bottom);
+    matrix[10] = 2 / (near - far);
 
-    m[12] = -(right + left) / (right - left);
-    m[13] = -(top + bottom) / (top - bottom);
-    m[14] = (far + near) / (near - far);
+    matrix[12] = -(right + left) / (right - left);
+    matrix[13] = -(top + bottom) / (top - bottom);
+    matrix[14] = (far + near) / (near - far);
 
     return this;
   }
 
-  look({ eye, target = [0, 0, 0], up = [0, 1, 0] }: View) {
+  setView({ eye, target = [0, 0, 0], up = [0, 1, 0] }: View) {
     const origin = new Vector3(...eye);
     const back = new Vector3(...eye).subtract(new Vector3(...target)).normalize();
     const right = new Vector3(...up).cross(back).normalize();
-    const vertical = new Vector3(...back.write()).cross(right);
+    const vertical = new Vector3(...back.toFloat32Array()).cross(right);
 
-    const m = this.identity().data;
+    const matrix = this.setIdentity().data;
     for (const [row, axis] of [right, vertical, back].entries()) {
-      for (const [col, value] of axis.write().entries()) {
-        m[row + 4 * col] = value;
+      for (const [column, value] of axis.toFloat32Array().entries()) {
+        matrix[row + 4 * column] = value;
       }
 
-      m[12 + row] = -axis.dot(origin);
+      matrix[12 + row] = -axis.dot(origin);
     }
 
     return this;
   }
 }
 
-function eliminate(rows: number[][], column: number) {
-  let pivot = column;
-  for (let row = column + 1; row < 4; row++) {
-    if (Math.abs(rows[row][column]) > Math.abs(rows[pivot][column])) {
-      pivot = row;
+function eliminateColumn(rows: number[][], pivotColumn: number) {
+  let pivotRow = pivotColumn;
+  for (let row = pivotColumn + 1; row < 4; row++) {
+    if (Math.abs(rows[row][pivotColumn]) > Math.abs(rows[pivotRow][pivotColumn])) {
+      pivotRow = row;
     }
   }
 
-  const divisor = rows[pivot][column];
+  const divisor = rows[pivotRow][pivotColumn];
   if (!divisor) {
     throw new RangeError('Singular matrix');
   }
 
-  const normalized = rows[pivot].map((value) => value / divisor);
-  rows[pivot] = rows[column];
-  rows[column] = normalized;
+  const normalizedRow = rows[pivotRow].map((value) => value / divisor);
+  rows[pivotRow] = rows[pivotColumn];
+  rows[pivotColumn] = normalizedRow;
 
-  for (let i = 0; i < 4; i++) {
-    if (i === column) {
+  for (let row = 0; row < 4; row++) {
+    if (row === pivotColumn) {
       continue;
     }
 
-    const factor = rows[i][column];
-    for (let j = 0; j < 8; j++) {
-      rows[i][j] -= normalized[j] * factor;
+    const factor = rows[row][pivotColumn];
+    for (let column = 0; column < 8; column++) {
+      rows[row][column] -= normalizedRow[column] * factor;
     }
   }
 }

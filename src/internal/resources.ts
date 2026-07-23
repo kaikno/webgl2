@@ -7,14 +7,14 @@ export function assertGLContextStatus(gl: GL) {
 }
 
 export class Resources {
-  private releases: Array<() => void> | null = [];
+  private releaseCallbacks: Array<() => void> | null = [];
 
   constructor(private readonly context: GL) {
     assertGLContextStatus(context);
   }
 
-  check(gl: GL) {
-    if (!this.releases) {
+  assertUsable(gl: GL) {
+    if (!this.releaseCallbacks) {
       throw new Error('WebGL2 resource is disposed');
     }
 
@@ -34,24 +34,24 @@ export class Resources {
     }
   }
 
-  own<T>(resource: T | null, release: (resource: T) => void) {
+  track<T>(resource: T | null, release: (resource: T) => void) {
     if (resource === null) {
       throw new Error('WebGL2 allocation failed');
     }
 
-    this.releases?.push(() => release(resource));
+    this.releaseCallbacks?.push(() => release(resource));
     return resource;
   }
 
   dispose() {
-    if (!this.releases) {
+    if (!this.releaseCallbacks) {
       return;
     }
 
-    for (const release of this.releases.reverse()) {
+    for (const release of this.releaseCallbacks.reverse()) {
       release();
     }
 
-    this.releases = null;
+    this.releaseCallbacks = null;
   }
 }

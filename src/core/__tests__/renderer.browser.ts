@@ -1,20 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
-  box,
-  fullscreen,
+  createBox,
+  createFullscreenTriangle,
+  createPlane,
+  createTriangle,
   Matrix4,
   Mesh,
   OrthographicCamera,
   PerspectiveCamera,
-  plane,
   Renderer,
-  triangle,
   Vector2,
   Vector3,
 } from '../../index.js';
 
-function context() {
+function createTestContext() {
   const gl = document.createElement('canvas').getContext('webgl2', { antialias: false });
 
   if (!gl) {
@@ -24,17 +24,17 @@ function context() {
   return gl;
 }
 
-const gl = context();
+const gl = createTestContext();
 let renderer: Renderer;
 const resources: Array<{ dispose(): void }> = [];
 
-function track<T extends { dispose(): void }>(resource: T) {
+function trackResource<T extends { dispose(): void }>(resource: T) {
   resources.push(resource);
   return resource;
 }
 
 beforeEach(() => {
-  renderer = track(new Renderer(gl));
+  renderer = trackResource(new Renderer(gl));
   renderer.resize({ width: 16, height: 16, pixelRatio: 2 }).clear();
 });
 
@@ -55,7 +55,7 @@ precision highp float;
 out vec4 color;
 void main(){color=vec4(1.,0.,0.,1.);}`;
 
-function pixel(x = 16, y = 16) {
+function readPixel(x = 16, y = 16) {
   const data = new Uint8Array(4);
   gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, data);
   return [...data];
@@ -66,25 +66,25 @@ const green = [0, 255, 0, 255];
 const clear = [0, 0, 0, 0];
 
 it('renders a triangle with explicit clearing and pixel ratio', () => {
-  const geometry = track(renderer.geometry(triangle()));
-  const program = track(renderer.program({ vertex, fragment }));
+  const geometry = trackResource(renderer.createGeometry(createTriangle()));
+  const program = trackResource(renderer.createProgram({ vertex, fragment }));
 
   renderer.render(new Mesh({ geometry, program }));
 
   expect(gl.drawingBufferWidth).toBe(32);
-  expect(pixel()).toEqual(red);
-  expect(pixel(0, 31)).toEqual(clear);
+  expect(readPixel()).toEqual(red);
+  expect(readPixel(0, 31)).toEqual(clear);
 
   renderer.clear();
-  expect(pixel()).toEqual(clear);
+  expect(readPixel()).toEqual(clear);
 });
 
 it('reuses indexed buffers with different locations and aliases', () => {
-  const geometry = track(renderer.geometry(plane()));
+  const geometry = trackResource(renderer.createGeometry(createPlane()));
 
   for (const slot of [1, 3, 1]) {
-    const program = track(
-      renderer.program({
+    const program = trackResource(
+      renderer.createProgram({
         vertex: vertex
           .replace('in vec3', `layout(location=${slot}) in vec3`)
           .replaceAll('position', 'point'),
@@ -94,21 +94,23 @@ it('reuses indexed buffers with different locations and aliases', () => {
     );
 
     renderer.clear().render(new Mesh({ geometry, program }));
-    expect(pixel()).toEqual(red);
+    expect(readPixel()).toEqual(red);
   }
 
-  geometry.update('position', new Float32Array(12));
+  geometry.updateAttribute('position', new Float32Array(12));
   renderer
     .clear()
-    .render(new Mesh({ geometry, program: track(renderer.program({ vertex, fragment })) }));
+    .render(
+      new Mesh({ geometry, program: trackResource(renderer.createProgram({ vertex, fragment })) }),
+    );
 
-  expect(pixel()).toEqual(clear);
-  expect(() => geometry.update('position', new Float32Array(1))).toThrow('length');
+  expect(readPixel()).toEqual(clear);
+  expect(() => geometry.updateAttribute('position', new Float32Array(1))).toThrow('length');
 });
 
 it('keeps per-object uniforms independent when sharing a program', () => {
-  const program = track(
-    renderer.program({
+  const program = trackResource(
+    renderer.createProgram({
       vertex: vertex
         .replace('void main', 'uniform mat4 world; void main')
         .replace('=vec4', '=world*vec4'),
@@ -119,22 +121,22 @@ it('keeps per-object uniforms independent when sharing a program', () => {
     }),
   );
 
-  const geometry = track(renderer.geometry(plane()));
+  const geometry = trackResource(renderer.createGeometry(createPlane()));
   const left = new Mesh({ geometry, program, uniforms: { tint: [1, 0, 0, 1] } });
-  const right = new Mesh({ geometry, program }).uniform('tint', [0, 1, 0, 1]);
+  const right = new Mesh({ geometry, program }).setUniform('tint', [0, 1, 0, 1]);
 
-  left.transform.move([-0.5, 0, 0]);
-  right.transform.move([0.5, 0, 0]);
+  left.transform.moveTo([-0.5, 0, 0]);
+  right.transform.moveTo([0.5, 0, 0]);
 
   renderer.render([left, right]);
 
-  expect(pixel(8)).toEqual(red);
-  expect(pixel(24)).toEqual(green);
+  expect(readPixel(8)).toEqual(red);
+  expect(readPixel(24)).toEqual(green);
 });
 
 it('projects an indexed box with both cameras', () => {
-  const program = track(
-    renderer.program({
+  const program = trackResource(
+    renderer.createProgram({
       vertex: `#version 300 es
  in vec3 position;
  uniform mat4 projection,view,model;
@@ -143,7 +145,7 @@ it('projects an indexed box with both cameras', () => {
     }),
   );
 
-  const geometry = track(renderer.geometry(box()));
+  const geometry = trackResource(renderer.createGeometry(createBox()));
   const mesh = new Mesh({ geometry, program, state: { cull: 'back' } });
 
   expect(() => renderer.render(mesh)).toThrow('Camera');
@@ -160,15 +162,15 @@ it('projects an indexed box with both cameras', () => {
 
   for (const camera of [perspective, orthographic]) {
     renderer.clear().render(mesh, { camera });
-    expect(pixel()).toEqual(red);
-    expect(pixel(1, 1)).toEqual(clear);
+    expect(readPixel()).toEqual(red);
+    expect(readPixel(1, 1)).toEqual(clear);
   }
 });
 
 it('uploads scalar, vector and matrix values and rejects missing or invalid values', () => {
-  const geometry = track(renderer.geometry(fullscreen()));
-  const program = track(
-    renderer.program({
+  const geometry = trackResource(renderer.createGeometry(createFullscreenTriangle()));
+  const program = trackResource(
+    renderer.createProgram({
       vertex,
       fragment: `#version 300 es
  precision highp float;
@@ -200,17 +202,19 @@ it('uploads scalar, vector and matrix values and rejects missing or invalid valu
   });
 
   expect(() => renderer.render(mesh)).toThrow('Missing uniform: alpha');
-  expect(() => renderer.render(mesh.uniform('alpha', [1]))).toThrow('Invalid uniform');
+  expect(() => renderer.render(mesh.setUniform('alpha', [1]))).toThrow('Invalid uniform');
 
-  renderer.render(mesh.uniform('alpha', 1));
-  expect(pixel()).toEqual(red);
+  renderer.render(mesh.setUniform('alpha', 1));
+  expect(readPixel()).toEqual(red);
 });
 
 it('samples an updated texture and a resized framebuffer in one pass', () => {
-  const target = track(renderer.target({ width: 4, height: 4, depth: 'buffer' }));
-  const geometry = track(renderer.geometry(fullscreen()));
-  const program = track(
-    renderer.program({
+  const target = trackResource(
+    renderer.createRenderTarget({ width: 4, height: 4, depth: 'buffer' }),
+  );
+  const geometry = trackResource(renderer.createGeometry(createFullscreenTriangle()));
+  const program = trackResource(
+    renderer.createProgram({
       vertex,
       fragment: fragment
         .replace('void main', 'uniform vec2 resolution; void main')
@@ -220,17 +224,20 @@ it('samples an updated texture and a resized framebuffer in one pass', () => {
   const mesh = new Mesh({ geometry, program });
 
   renderer.clear(target).render(mesh, { target });
-  expect(pixel(1, 1)[0]).toBeCloseTo(128, 0);
+  expect(readPixel(1, 1)[0]).toBeCloseTo(128, 0);
 
   target.resize({ width: 8, height: 8 });
   renderer.clear(target).render(mesh, { target });
 
-  const source = track(
-    renderer.texture({ width: 1, height: 1, data: new Uint8Array(green) }, { filter: 'nearest' }),
+  const source = trackResource(
+    renderer.createTexture(
+      { width: 1, height: 1, data: new Uint8Array(green) },
+      { filter: 'nearest' },
+    ),
   );
 
-  const combine = track(
-    renderer.program({
+  const combine = trackResource(
+    renderer.createProgram({
       vertex,
       fragment: `#version 300 es
  precision highp float;
@@ -247,11 +254,11 @@ it('samples an updated texture and a resized framebuffer in one pass', () => {
   });
 
   renderer.render(output);
-  expect(pixel(31, 31)).toEqual([255, 255, 0, 255]);
+  expect(readPixel(31, 31)).toEqual([255, 255, 0, 255]);
 
-  source.update({ width: 1, height: 1, data: new Uint8Array(clear) });
+  source.upload({ width: 1, height: 1, data: new Uint8Array(clear) });
   renderer.clear().render(output);
-  expect(pixel()).toEqual(red);
+  expect(readPixel()).toEqual(red);
 
   expect(() => renderer.render(output, { target })).toThrow('active render target');
 
@@ -260,35 +267,38 @@ it('samples an updated texture and a resized framebuffer in one pass', () => {
 });
 
 it('blends in submission order and restores depth writes for clearing', () => {
-  const geometry = track(renderer.geometry(fullscreen()));
-  const first = new Mesh({ geometry, program: track(renderer.program({ vertex, fragment })) });
+  const geometry = trackResource(renderer.createGeometry(createFullscreenTriangle()));
+  const first = new Mesh({
+    geometry,
+    program: trackResource(renderer.createProgram({ vertex, fragment })),
+  });
   const second = new Mesh({
     geometry,
-    program: track(
-      renderer.program({ vertex, fragment: fragment.replace('1.,0.,0.,1.', '0.,1.,0.,.5') }),
+    program: trackResource(
+      renderer.createProgram({ vertex, fragment: fragment.replace('1.,0.,0.,1.', '0.,1.,0.,.5') }),
     ),
     state: { depth: 'none', blend: 'alpha' },
   });
 
   renderer.render([first, second]);
-  expect(pixel()[1]).toBeCloseTo(128, 0);
+  expect(readPixel()[1]).toBeCloseTo(128, 0);
 
   renderer.clear().render(first);
-  expect(pixel()).toEqual(red);
+  expect(readPixel()).toEqual(red);
 });
 
 describe('diagnostics and ownership', () => {
   it('reports the failing stage, source and link errors', () => {
-    expect(() => renderer.program({ vertex: 'broken', fragment })).toThrow(
+    expect(() => renderer.createProgram({ vertex: 'broken', fragment })).toThrow(
       /vertex shader compilation failed[\s\S]*1 \| broken/,
     );
 
-    expect(() => renderer.program({ vertex, fragment: 'broken' })).toThrow(
+    expect(() => renderer.createProgram({ vertex, fragment: 'broken' })).toThrow(
       'fragment shader compilation failed',
     );
 
     expect(() =>
-      renderer.program({
+      renderer.createProgram({
         vertex,
         fragment: fragment
           .replace('void main', 'in vec4 missing; void main')
@@ -298,9 +308,9 @@ describe('diagnostics and ownership', () => {
   });
 
   it('rejects mixed contexts and disposed resources', () => {
-    const other = track(new Renderer(document.createElement('canvas')));
-    const geometry = track(renderer.geometry(triangle()));
-    const program = track(renderer.program({ vertex, fragment }));
+    const other = trackResource(new Renderer(document.createElement('canvas')));
+    const geometry = trackResource(renderer.createGeometry(createTriangle()));
+    const program = trackResource(renderer.createProgram({ vertex, fragment }));
     const mesh = new Mesh({ geometry, program });
 
     expect(() => other.render(mesh)).toThrow('different WebGL2 context');
@@ -317,13 +327,15 @@ describe('diagnostics and ownership', () => {
   });
 
   it('rejects missing attributes and bad pixel lengths', () => {
-    const geometry = track(
-      renderer.geometry({ attributes: { other: { size: 2, data: new Float32Array([0, 1]) } } }),
+    const geometry = trackResource(
+      renderer.createGeometry({
+        attributes: { other: { size: 2, data: new Float32Array([0, 1]) } },
+      }),
     );
-    const program = track(renderer.program({ vertex, fragment }));
+    const program = trackResource(renderer.createProgram({ vertex, fragment }));
 
     expect(() => renderer.render(new Mesh({ geometry, program }))).toThrow('position');
-    expect(() => renderer.texture({ width: 1, height: 1, data: new Uint8Array(3) })).toThrow(
+    expect(() => renderer.createTexture({ width: 1, height: 1, data: new Uint8Array(3) })).toThrow(
       'RGBA8',
     );
   });
@@ -344,11 +356,11 @@ it('accepts a decoded image and updates from a playing video frame', async () =>
   image.src = source.toDataURL();
   await image.decode();
 
-  const texture = track(renderer.texture(image));
+  const texture = trackResource(renderer.createTexture(image));
   const mesh = new Mesh({
-    geometry: track(renderer.geometry(fullscreen())),
-    program: track(
-      renderer.program({
+    geometry: trackResource(renderer.createGeometry(createFullscreenTriangle())),
+    program: trackResource(
+      renderer.createProgram({
         vertex,
         fragment: fragment
           .replace('void main', 'uniform sampler2D image; void main')
@@ -359,7 +371,7 @@ it('accepts a decoded image and updates from a playing video frame', async () =>
   });
 
   renderer.render(mesh);
-  expect(pixel()).toEqual(red);
+  expect(readPixel()).toEqual(red);
 
   const video = document.createElement('video');
   const stream = source.captureStream(10);
@@ -371,20 +383,20 @@ it('accepts a decoded image and updates from a playing video frame', async () =>
     paint.fillRect(0, 0, 8, 8);
     await video.play();
 
-    texture.update(video);
+    texture.upload(video);
     renderer.clear().render(mesh);
-    expect(pixel()[1]).toBeGreaterThan(245);
+    expect(readPixel()[1]).toBeGreaterThan(245);
   } finally {
-    for (const track of stream.getTracks()) {
-      track.stop();
+    for (const trackResource of stream.getTracks()) {
+      trackResource.stop();
     }
     video.srcObject = null;
   }
 });
 
 it('allows explicit control over conventional names and 32-bit indices', () => {
-  const program = track(
-    renderer.program({
+  const program = trackResource(
+    renderer.createProgram({
       vertex,
       automatic: { resolution: null },
       fragment: fragment
@@ -393,14 +405,14 @@ it('allows explicit control over conventional names and 32-bit indices', () => {
     }),
   );
 
-  const data = plane();
+  const data = createPlane();
   if (!data.indices) {
     throw new Error('Expected indexed plane');
   }
 
   data.indices = new Uint32Array(data.indices);
-  const geometry = track(renderer.geometry(data));
+  const geometry = trackResource(renderer.createGeometry(data));
 
   renderer.render(new Mesh({ geometry, program, uniforms: { resolution: 1 } }));
-  expect(pixel()).toEqual(red);
+  expect(readPixel()).toEqual(red);
 });

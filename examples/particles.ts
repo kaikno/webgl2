@@ -1,10 +1,10 @@
 import type { Example } from './stage.js';
 
-export const particles: Example = (stage) => {
+export const createParticlesExample: Example = (stage) => {
   const count = 14000;
   const seeds = Float32Array.from({ length: count * 2 }, (_, i) => (i * 0.61803398875) % 1);
 
-  const mesh = stage.mesh({
+  const mesh = stage.createMesh({
     data: { primitive: 'points', attributes: { seed: { size: 2, data: seeds } } },
     state: { depth: 'none', blend: 'additive' },
 
@@ -41,5 +41,5 @@ export const particles: Example = (stage) => {
  }`,
   });
 
-  return ({ time }) => stage.renderer.render(mesh.uniform('time', time));
+  return ({ time }) => stage.renderer.render(mesh.setUniform('time', time));
 };

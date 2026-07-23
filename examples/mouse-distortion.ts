@@ -1,4 +1,4 @@
-import { plane } from '../src/index.js';
+import { createPlane } from '../src/index.js';
 import type { Example } from './stage.js';
 
 const vertex = `#version 300 es
@@ -60,15 +60,15 @@ void main(){
  color = vec4(vec3(.014,.02,.046) + field + grain * .016, 1.);
 }`;
 
-export const distortion: Example = (stage) => {
-  const mesh = stage.mesh({
+export const createDistortionExample: Example = (stage) => {
+  const mesh = stage.createMesh({
     vertex,
     fragment,
-    data: plane({ width: 2.4, height: 2.4, columns: 128, rows: 128 }),
+    data: createPlane({ width: 2.4, height: 2.4, columns: 128, rows: 128 }),
   });
 
   return ({ time, pointer }) => {
-    mesh.uniform('time', time).uniform('pointer', pointer);
+    mesh.setUniform('time', time).setUniform('pointer', pointer);
     stage.renderer.render(mesh);
   };
 };

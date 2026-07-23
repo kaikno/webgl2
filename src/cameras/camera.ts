@@ -2,51 +2,54 @@ import type { Bounds, Perspective, View } from '../math/matrix-4.js';
 import { Matrix4 } from '../math/matrix-4.js';
 
 export interface Camera {
-  view(destination: Float32Array): void;
-  projection(destination: Float32Array): void;
+  writeViewMatrix(destination: Float32Array): void;
+  writeProjectionMatrix(destination: Float32Array): void;
 }
 
-class Lens<Settings> implements Camera {
-  private readonly orientation = new Matrix4();
-  private readonly lens = new Matrix4();
+class ProjectionCamera<ProjectionSettings> implements Camera {
+  private readonly viewMatrix = new Matrix4();
+  private readonly projectionMatrix = new Matrix4();
 
   constructor(
-    private readonly project: (matrix: Matrix4, settings: Settings) => void,
-    settings: Settings,
+    private readonly buildProjection: (
+      matrix: Matrix4,
+      projectionSettings: ProjectionSettings,
+    ) => void,
+    projectionSettings: ProjectionSettings,
   ) {
-    this.configure(settings);
-    this.look({
+    this.configureProjection(projectionSettings);
+    this.lookAt({
       eye: [0, 0, 3],
     });
   }
 
-  configure(settings: Settings) {
-    this.project(this.lens, settings);
+  configureProjection(projectionSettings: ProjectionSettings) {
+    this.buildProjection(this.projectionMatrix, projectionSettings);
     return this;
   }
 
-  look(view: View) {
-    this.orientation.look(view);
+  lookAt(view: View) {
+    this.viewMatrix.setView(view);
     return this;
   }
 
-  view(destination: Float32Array) {
-    this.orientation.write(destination);
+  writeViewMatrix(destination: Float32Array) {
+    this.viewMatrix.toFloat32Array(destination);
   }
 
-  projection(destination: Float32Array) {
-    this.lens.write(destination);
-  }
-}
-
-export class PerspectiveCamera extends Lens<Perspective> {
-  constructor(settings: Perspective) {
-    super((matrix, options) => matrix.perspective(options), settings);
+  writeProjectionMatrix(destination: Float32Array) {
+    this.projectionMatrix.toFloat32Array(destination);
   }
 }
 
-export class OrthographicCamera extends Lens<Bounds> {
-  constructor(settings: Bounds) {
-    super((matrix, options) => matrix.orthographic(options), settings);
+export class PerspectiveCamera extends ProjectionCamera<Perspective> {
+  constructor(projectionSettings: Perspective) {
+    super((matrix, options) => matrix.setPerspective(options), projectionSettings);
+  }
+}
+
+export class OrthographicCamera extends ProjectionCamera<Bounds> {
+  constructor(projectionSettings: Bounds) {
+    super((matrix, options) => matrix.setOrthographic(options), projectionSettings);
   }
 }

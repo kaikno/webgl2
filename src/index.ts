@@ -22,10 +22,10 @@ export {
 } from './core/texture.js';
 export { Transform } from './core/transform.js';
 export type { Attribute, Primitive, VertexData } from './core/vertex-data.js';
-export { type BoxOptions, box } from './geometries/box.js';
-export { type PlaneOptions, plane } from './geometries/plane.js';
-export { type SphereOptions, sphere } from './geometries/sphere.js';
-export { fullscreen, triangle } from './geometries/triangle.js';
+export { type BoxOptions, createBox } from './geometries/box.js';
+export { createPlane, type PlaneOptions } from './geometries/plane.js';
+export { createSphere, type SphereOptions } from './geometries/sphere.js';
+export { createFullscreenTriangle, createTriangle } from './geometries/triangle.js';
 export type { RenderState } from './internal/render-state.js';
 export type { Automatic, Uniform, Uniforms } from './internal/uniforms.js';
 export {

@@ -11,36 +11,36 @@ export interface Frame {
 export type Draw = (frame: Frame) => void;
 export type Example = (stage: Stage) => Draw;
 
-interface ObjectOptions extends ProgramOptions, Omit<MeshOptions, 'program' | 'geometry'> {
+interface StageMeshOptions extends ProgramOptions, Omit<MeshOptions, 'program' | 'geometry'> {
   data: VertexData;
 }
 
 // An example owns everything it creates until the visitor switches examples.
 export class Stage {
-  private readonly assets: Array<{ dispose(): void }> = [];
+  private readonly resources: Array<{ dispose(): void }> = [];
 
   constructor(readonly renderer: Renderer) {}
 
-  keep<T extends { dispose(): void }>(asset: T) {
-    this.assets.push(asset);
-    return asset;
+  trackResource<T extends { dispose(): void }>(resource: T) {
+    this.resources.push(resource);
+    return resource;
   }
 
-  mesh({ data, uniforms, state, ...shaders }: ObjectOptions) {
-    const geometry = this.keep(this.renderer.geometry(data));
-    const program = this.keep(this.renderer.program(shaders));
+  createMesh({ data, uniforms, state, ...shaders }: StageMeshOptions) {
+    const geometry = this.trackResource(this.renderer.createGeometry(data));
+    const program = this.trackResource(this.renderer.createProgram(shaders));
 
     return new Mesh({ geometry, program, uniforms, state });
   }
 
   dispose() {
-    for (const asset of this.assets.splice(0)) {
-      asset.dispose();
+    for (const resource of this.resources.splice(0)) {
+      resource.dispose();
     }
   }
 }
 
-export const screen = `#version 300 es
+export const fullscreenVertexShader = `#version 300 es
 in vec3 position;
 in vec2 uv;
 out vec2 coords;

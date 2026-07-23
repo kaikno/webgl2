@@ -35,6 +35,6 @@ function applyBlending(gl: GL, blend: RenderState['blend']) {
   gl.enable(gl.BLEND);
   gl.blendEquation(gl.FUNC_ADD);
 
-  const destination = blend === 'alpha' ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE;
-  gl.blendFuncSeparate(gl.SRC_ALPHA, destination, gl.ONE, destination);
+  const destinationFactor = blend === 'alpha' ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE;
+  gl.blendFuncSeparate(gl.SRC_ALPHA, destinationFactor, gl.ONE, destinationFactor);
 }

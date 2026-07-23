@@ -2,143 +2,148 @@ import type { Layout } from '../internal/layout.js';
 import type { GL } from '../internal/resources.js';
 import { Resources } from '../internal/resources.js';
 import type { Attribute, VertexData } from './vertex-data.js';
-import { count } from './vertex-data.js';
+import { getDrawCount } from './vertex-data.js';
 
-interface Stream {
+interface AttributeBuffer {
   buffer: WebGLBuffer;
-  size: number;
-  length: number;
+  componentsPerVertex: number;
+  componentCount: number;
 }
 
 export class Geometry {
   private readonly resources: Resources;
-  private readonly streams = new Map<string, Stream>();
-  private readonly arrays = new Map<string, WebGLVertexArrayObject>();
-  private readonly indices?: WebGLBuffer;
+  private readonly attributeBuffers = new Map<string, AttributeBuffer>();
+  private readonly vertexArrays = new Map<string, WebGLVertexArrayObject>();
+  private readonly indexBuffer?: WebGLBuffer;
 
-  private readonly mode: number;
-  private readonly length: number;
-  private readonly type: number;
+  private readonly primitiveMode: number;
+  private readonly drawCount: number;
+  private readonly indexType: number;
 
   constructor(
     private readonly gl: GL,
-    data: VertexData,
+    vertexData: VertexData,
   ) {
     this.resources = new Resources(gl);
-    this.length = count(data);
-    this.mode = gl[modes[data.primitive ?? 'triangles']];
-    this.type = data.indices instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
+    this.drawCount = getDrawCount(vertexData);
+    this.primitiveMode = gl[modes[vertexData.primitive ?? 'triangles']];
+    this.indexType =
+      vertexData.indices instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
 
-    this.indices = this.resources.initialize(() => this.upload(data));
+    this.indexBuffer = this.resources.initialize(() => this.uploadVertexData(vertexData));
   }
 
-  private upload({ attributes, indices }: VertexData) {
+  private uploadVertexData({ attributes, indices }: VertexData) {
     for (const [name, attribute] of Object.entries(attributes)) {
-      this.streams.set(name, this.stream(attribute));
+      this.attributeBuffers.set(name, this.createAttributeBuffer(attribute));
     }
 
     if (indices) {
-      return this.buffer(indices, this.gl.STATIC_DRAW);
+      return this.createBuffer(indices, this.gl.STATIC_DRAW);
     }
   }
 
-  private stream({ size, data, usage }: Attribute): Stream {
-    const hint = usage === 'dynamic' ? this.gl.DYNAMIC_DRAW : this.gl.STATIC_DRAW;
-    return { size, buffer: this.buffer(data, hint), length: data.length };
+  private createAttributeBuffer({ size, data, usage }: Attribute): AttributeBuffer {
+    const usageHint = usage === 'dynamic' ? this.gl.DYNAMIC_DRAW : this.gl.STATIC_DRAW;
+    return {
+      componentsPerVertex: size,
+      buffer: this.createBuffer(data, usageHint),
+      componentCount: data.length,
+    };
   }
 
-  private buffer(data: ArrayBufferView, usage: number) {
+  private createBuffer(data: ArrayBufferView, usage: number) {
     const gl = this.gl;
-    const buffer = this.resources.own(gl.createBuffer(), (value) => gl.deleteBuffer(value));
+    const buffer = this.resources.track(gl.createBuffer(), (value) => gl.deleteBuffer(value));
 
     // WebGL classifies an index buffer by its first binding.
     const target = data instanceof Float32Array ? gl.ARRAY_BUFFER : gl.ELEMENT_ARRAY_BUFFER;
-    const previous = gl.getParameter(
+    const previousBinding = gl.getParameter(
       target === gl.ARRAY_BUFFER ? gl.ARRAY_BUFFER_BINDING : gl.ELEMENT_ARRAY_BUFFER_BINDING,
     );
 
     gl.bindBuffer(target, buffer);
     gl.bufferData(target, data, usage);
-    gl.bindBuffer(target, previous);
+    gl.bindBuffer(target, previousBinding);
 
     return buffer;
   }
 
-  private find(name: string) {
-    const stream = this.streams.get(name);
+  private requireAttribute(attributeName: string) {
+    const attributeBuffer = this.attributeBuffers.get(attributeName);
 
-    if (!stream) {
-      throw new Error(`Missing vertex attribute: ${name}`);
+    if (!attributeBuffer) {
+      throw new Error(`Missing vertex attribute: ${attributeName}`);
     }
 
-    return stream;
+    return attributeBuffer;
   }
 
-  update(name: string, data: Float32Array) {
+  updateAttribute(attributeName: string, components: Float32Array) {
     const gl = this.gl;
-    this.resources.check(gl);
+    this.resources.assertUsable(gl);
 
-    const stream = this.find(name);
-    if (data.length !== stream.length) {
-      throw new RangeError(`Attribute update must preserve length: ${name}`);
+    const attributeBuffer = this.requireAttribute(attributeName);
+    if (components.length !== attributeBuffer.componentCount) {
+      throw new RangeError(`Attribute update must preserve length: ${attributeName}`);
     }
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, stream.buffer);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
+    gl.bindBuffer(gl.ARRAY_BUFFER, attributeBuffer.buffer);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, components);
     gl.bindBuffer(gl.ARRAY_BUFFER, null);
 
     return this;
   }
 
-  private prepare(layout: Layout) {
+  private createVertexArray(layout: Layout) {
     const gl = this.gl;
 
     for (const { name } of layout.bindings) {
-      this.find(name);
+      this.requireAttribute(name);
     }
 
-    const array = this.resources.own(gl.createVertexArray(), (value) =>
+    const vertexArray = this.resources.track(gl.createVertexArray(), (value) =>
       gl.deleteVertexArray(value),
     );
-    gl.bindVertexArray(array);
+    gl.bindVertexArray(vertexArray);
 
     for (const { name, location } of layout.bindings) {
-      const { buffer, size } = this.find(name);
+      const { buffer, componentsPerVertex } = this.requireAttribute(name);
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       gl.enableVertexAttribArray(location);
-      gl.vertexAttribPointer(location, size, gl.FLOAT, false, 0, 0);
+      gl.vertexAttribPointer(location, componentsPerVertex, gl.FLOAT, false, 0, 0);
     }
 
     gl.bindBuffer(gl.ARRAY_BUFFER, null);
 
-    if (this.indices) {
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.indices);
+    if (this.indexBuffer) {
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.indexBuffer);
     }
 
-    this.arrays.set(layout.key, array);
-    return array;
+    this.vertexArrays.set(layout.key, vertexArray);
+    return vertexArray;
   }
 
   draw(gl: GL, layout: Layout) {
-    this.resources.check(gl);
+    this.resources.assertUsable(gl);
 
-    gl.bindVertexArray(this.arrays.get(layout.key) ?? this.prepare(layout));
-    this.issue(gl);
+    gl.bindVertexArray(this.vertexArrays.get(layout.key) ?? this.createVertexArray(layout));
+    this.drawPrimitives(gl);
     gl.bindVertexArray(null);
   }
 
-  private issue(gl: GL) {
-    if (this.indices) {
-      return gl.drawElements(this.mode, this.length, this.type, 0);
+  private drawPrimitives(gl: GL) {
+    if (this.indexBuffer) {
+      return gl.drawElements(this.primitiveMode, this.drawCount, this.indexType, 0);
     }
 
-    gl.drawArrays(this.mode, 0, this.length);
+    gl.drawArrays(this.primitiveMode, 0, this.drawCount);
   }
 
   dispose() {
     this.resources.dispose();
-    this.streams.clear();
-    this.arrays.clear();
+    this.attributeBuffers.clear();
+    this.vertexArrays.clear();
   }
 }
 

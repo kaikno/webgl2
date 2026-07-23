@@ -1,12 +1,12 @@
-import { box, PerspectiveCamera } from '../src/index.js';
+import { createBox, PerspectiveCamera } from '../src/index.js';
 import type { Example } from './stage.js';
 
-export const cube: Example = (stage) => {
-  const lens = { fov: 1, aspect: 1, near: 0.1, far: 20 };
-  const camera = new PerspectiveCamera(lens);
+export const createBoxExample: Example = (stage) => {
+  const projectionSettings = { fov: 1, aspect: 1, near: 0.1, far: 20 };
+  const camera = new PerspectiveCamera(projectionSettings);
 
-  const mesh = stage.mesh({
-    data: box(),
+  const mesh = stage.createMesh({
+    data: createBox(),
     state: { cull: 'back' },
 
     vertex: `#version 300 es
@@ -41,11 +41,13 @@ export const cube: Example = (stage) => {
 
   return ({ time, pointer, width, height }) => {
     const aspect = width / height;
-    camera.configure({ ...lens, aspect });
+    camera.configureProjection({ ...projectionSettings, aspect });
 
     const size = Math.min(1, aspect);
-    mesh.transform.scale([size, size, size]);
-    mesh.transform.move([0, 0.14, 0]).rotate([pointer[1] - 0.25, time * 0.55 + pointer[0], 0.22]);
+    mesh.transform.scaleTo([size, size, size]);
+    mesh.transform
+      .moveTo([0, 0.14, 0])
+      .rotateTo([pointer[1] - 0.25, time * 0.55 + pointer[0], 0.22]);
 
     stage.renderer.render(mesh, { camera });
   };

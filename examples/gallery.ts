@@ -1,51 +1,51 @@
-import { rings } from './fullscreen-shader.js';
-import { transition } from './image-transition.js';
-import { distortion } from './mouse-distortion.js';
-import { particles } from './particles.js';
-import { cube } from './rotating-box.js';
-import { poster } from './textured-plane.js';
-import { basic } from './triangle.js';
+import { createRingsExample } from './fullscreen-shader.js';
+import { createTransitionExample } from './image-transition.js';
+import { createDistortionExample } from './mouse-distortion.js';
+import { createParticlesExample } from './particles.js';
+import { createBoxExample } from './rotating-box.js';
+import { createTextureExample } from './textured-plane.js';
+import { createTriangleExample } from './triangle.js';
 
 export const gallery = [
   {
     id: 'mouse-distortion',
     label: 'Distortion',
-    create: distortion,
+    create: createDistortionExample,
   },
 
   {
     id: 'triangle',
     label: 'Triangle',
-    create: basic,
+    create: createTriangleExample,
   },
 
   {
     id: 'rotating-box',
     label: 'Box',
-    create: cube,
+    create: createBoxExample,
   },
 
   {
     id: 'textured-plane',
     label: 'Texture',
-    create: poster,
+    create: createTextureExample,
   },
 
   {
     id: 'particles',
     label: 'Particles',
-    create: particles,
+    create: createParticlesExample,
   },
 
   {
     id: 'fullscreen-shader',
     label: 'Shader',
-    create: rings,
+    create: createRingsExample,
   },
 
   {
     id: 'image-transition',
     label: 'Transition',
-    create: transition,
+    create: createTransitionExample,
   },
 ];

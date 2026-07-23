@@ -12,43 +12,43 @@ export interface VertexData {
   primitive?: Primitive;
 }
 
-export function count({ attributes, indices }: VertexData) {
-  const entries = Object.entries(attributes);
-  if (!entries.length) {
+export function getDrawCount({ attributes, indices }: VertexData) {
+  const attributeEntries = Object.entries(attributes);
+  if (!attributeEntries.length) {
     throw new Error('Geometry requires an attribute');
   }
 
-  const first = entries[0][1];
-  const vertices = first.data.length / first.size;
+  const firstAttribute = attributeEntries[0][1];
+  const vertexCount = firstAttribute.data.length / firstAttribute.size;
 
-  for (const [name, { data, size }] of entries) {
+  for (const [name, { data, size }] of attributeEntries) {
     if (
-      !vertices ||
-      !Number.isInteger(vertices) ||
+      !vertexCount ||
+      !Number.isInteger(vertexCount) ||
       size < 1 ||
       size > 4 ||
       !Number.isInteger(size) ||
-      data.length !== vertices * size
+      data.length !== vertexCount * size
     ) {
       throw new RangeError(`Invalid attribute length or size: ${name}`);
     }
   }
 
   if (indices) {
-    validateIndices(indices, vertices);
+    validateIndices(indices, vertexCount);
   }
 
-  return indices?.length ?? vertices;
+  return indices?.length ?? vertexCount;
 }
 
-function validateIndices(indices: Uint16Array | Uint32Array, vertices: number) {
+function validateIndices(indices: Uint16Array | Uint32Array, vertexCount: number) {
   if (!indices.length) {
     throw new RangeError('Empty index buffer');
   }
 
-  const restart = indices instanceof Uint16Array ? 65535 : 4294967295;
+  const restartIndex = indices instanceof Uint16Array ? 65535 : 4294967295;
   for (const index of indices) {
-    if (index >= vertices || index === restart) {
+    if (index >= vertexCount || index === restartIndex) {
       throw new RangeError(`Invalid vertex index: ${index}`);
     }
   }

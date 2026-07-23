@@ -35,44 +35,46 @@ export class Texture {
     options: TextureOptions = {},
   ) {
     this.resources = new Resources(gl);
-    this.handle = this.resources.own(gl.createTexture(), (value) => gl.deleteTexture(value));
+    this.handle = this.resources.track(gl.createTexture(), (value) => gl.deleteTexture(value));
     this.options = { ...options };
 
     this.resources.initialize(() => {
-      this.configure();
-      this.update(source);
+      this.configureSampling();
+      this.upload(source);
     });
   }
 
-  private configure() {
+  private configureSampling() {
     const gl = this.gl;
     const { wrap = 'clamp', filter = 'linear' } = this.options;
-    const mode = { clamp: gl.CLAMP_TO_EDGE, repeat: gl.REPEAT, mirror: gl.MIRRORED_REPEAT }[wrap];
-    const magnification = filter === 'nearest' ? gl.NEAREST : gl.LINEAR;
+    const wrapMode = { clamp: gl.CLAMP_TO_EDGE, repeat: gl.REPEAT, mirror: gl.MIRRORED_REPEAT }[
+      wrap
+    ];
+    const magnificationFilter = filter === 'nearest' ? gl.NEAREST : gl.LINEAR;
 
     gl.bindTexture(gl.TEXTURE_2D, this.handle);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, mode);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, mode);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrapMode);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrapMode);
 
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, magnification);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, magnificationFilter);
     gl.texParameteri(
       gl.TEXTURE_2D,
       gl.TEXTURE_MIN_FILTER,
-      filter === 'mipmap' ? gl.LINEAR_MIPMAP_LINEAR : magnification,
+      filter === 'mipmap' ? gl.LINEAR_MIPMAP_LINEAR : magnificationFilter,
     );
 
     gl.bindTexture(gl.TEXTURE_2D, null);
   }
 
-  update(source: Source) {
+  upload(source: Source) {
     const gl = this.gl;
-    this.resources.check(gl);
+    this.resources.assertUsable(gl);
 
     gl.bindTexture(gl.TEXTURE_2D, this.handle);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, this.options.orientation === 'flip-y');
 
     try {
-      this.upload(source);
+      this.uploadPixels(source);
       if (this.options.filter === 'mipmap') {
         gl.generateMipmap(gl.TEXTURE_2D);
       }
@@ -84,7 +86,7 @@ export class Texture {
     return this;
   }
 
-  private upload(source: Source) {
+  private uploadPixels(source: Source) {
     const gl = this.gl;
 
     if (!('data' in source) || source instanceof ImageData) {
@@ -101,16 +103,16 @@ export class Texture {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
   }
 
-  bind(gl: GL, unit: number) {
-    this.resources.check(gl);
+  bindToUnit(gl: GL, textureUnit: number) {
+    this.resources.assertUsable(gl);
 
-    gl.activeTexture(gl.TEXTURE0 + unit);
-    gl.bindSampler(unit, null);
+    gl.activeTexture(gl.TEXTURE0 + textureUnit);
+    gl.bindSampler(textureUnit, null);
     gl.bindTexture(gl.TEXTURE_2D, this.handle);
   }
 
-  attach(gl: GL) {
-    this.resources.check(gl);
+  attachToFramebuffer(gl: GL) {
+    this.resources.assertUsable(gl);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.handle, 0);
   }
 
