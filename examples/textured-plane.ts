@@ -11,8 +11,15 @@ export const createTextureExample: Example = (stage) => {
   );
 
   const mesh = stage.createMesh({
-    data: createPlane({ width: 1.5, height: 1, columns: 80, rows: 24 }),
-    uniforms: { image },
+    data: createPlane({
+      width: 1.5,
+      height: 1,
+      columns: 80,
+      rows: 24,
+    }),
+    uniforms: {
+      uImage: image,
+    },
 
     vertex: `#version 300 es
  in vec3 position;
@@ -33,10 +40,10 @@ export const createTextureExample: Example = (stage) => {
     fragment: `#version 300 es
  precision highp float;
  in vec2 coords;
- uniform sampler2D image;
+ uniform sampler2D uImage;
  out vec4 color;
 
- void main(){color=texture(image,coords);}`,
+ void main(){color=texture(uImage,coords);}`,
   });
 
   return ({ time }) => stage.renderer.render(mesh.setUniform('time', time));

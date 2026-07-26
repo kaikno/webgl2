@@ -56,7 +56,6 @@ export class Geometry {
     const gl = this.gl;
     const buffer = this.resources.track(gl.createBuffer(), (value) => gl.deleteBuffer(value));
 
-    // WebGL classifies an index buffer by its first binding.
     const target = data instanceof Float32Array ? gl.ARRAY_BUFFER : gl.ELEMENT_ARRAY_BUFFER;
     const previousBinding = gl.getParameter(
       target === gl.ARRAY_BUFFER ? gl.ARRAY_BUFFER_BINDING : gl.ELEMENT_ARRAY_BUFFER_BINDING,

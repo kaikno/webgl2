@@ -1,6 +1,6 @@
 export type GL = WebGL2RenderingContext;
 
-export function assertGLContextStatus(gl: GL) {
+function assertGLContextStatus(gl: GL) {
   if (gl.isContextLost()) {
     throw new Error('WebGL2 context lost. Recreate resources after restoration.');
   }
