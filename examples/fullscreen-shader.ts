@@ -2,8 +2,8 @@ import { createFullscreenTriangle } from '../src/index.js';
 import type { Example } from './stage.js';
 import { fullscreenVertexShader } from './stage.js';
 
-export const createRingsExample: Example = (stage) => {
-  const mesh = stage.createMesh({
+export const createRingsExample: Example = ({ createMesh, renderer }) => {
+  const mesh = createMesh({
     vertex: fullscreenVertexShader,
     data: createFullscreenTriangle(),
     fragment: `#version 300 es
@@ -29,5 +29,5 @@ export const createRingsExample: Example = (stage) => {
   });
 
   return ({ time, pointer }) =>
-    stage.renderer.render(mesh.setUniform('time', time).setUniform('pointer', pointer));
+    renderer.render(mesh.setUniform('time', time).setUniform('pointer', pointer));
 };

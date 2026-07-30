@@ -30,7 +30,12 @@ export class Stage {
     const geometry = this.trackResource(this.renderer.createGeometry(data));
     const program = this.trackResource(this.renderer.createProgram(shaders));
 
-    return new Mesh({ geometry, program, uniforms, state });
+    return new Mesh({
+      geometry,
+      program,
+      uniforms,
+      state,
+    });
   }
 
   dispose() {
