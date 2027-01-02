@@ -1,6 +1,11 @@
 {
   "name": "@kaikno/webgl2",
   "version": "0.1.0",
+  "description": "A small TypeScript library for native WebGL2 with custom GLSL shaders and no runtime dependencies.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kaikno/webgl2.git"
+  },
   "type": "module",
   "sideEffects": false,
   "files": [
@@ -20,6 +25,7 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "size": "node scripts/measure-size.js",
+    "prepack": "npm run build",
     "prepare": "husky"
   },
   "devDependencies": {
