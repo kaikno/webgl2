@@ -26,7 +26,7 @@ export class Stage {
     return resource;
   }
 
-  createMesh({ data, uniforms, state, ...shaders }: StageMeshOptions) {
+  readonly createMesh = ({ data, uniforms, state, ...shaders }: StageMeshOptions) => {
     const geometry = this.trackResource(this.renderer.createGeometry(data));
     const program = this.trackResource(this.renderer.createProgram(shaders));
 
@@ -36,7 +36,7 @@ export class Stage {
       uniforms,
       state,
     });
-  }
+  };
 
   dispose() {
     for (const resource of this.resources.splice(0)) {
