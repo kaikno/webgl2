@@ -2,6 +2,12 @@
 
 A small TypeScript library for native WebGL2 with no runtime dependencies. You write the GLSL shaders and control when to draw.
 
+[View on npm](https://www.npmjs.com/package/@kaikno/webgl2)
+
+```sh
+npm install @kaikno/webgl2
+```
+
 ## Draw a triangle
 
 Add a `<canvas>` to the page and run this in your app’s entry module.
