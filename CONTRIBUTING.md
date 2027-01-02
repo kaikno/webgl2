@@ -4,10 +4,15 @@ Use Node.js 24 and the pnpm version pinned in `package.json`. Run `pnpm install 
 
 ## Commits
 
-Use [Conventional Commits](https://www.conventionalcommits.org/) for commits and pull request titles. Husky formats staged files with Biome and checks the commit message. CI checks the new commits and the pull request title.
+Husky formats staged files with Biome and checks [Conventional Commits](https://www.conventionalcommits.org/) locally. For example, `fix(texture): preserve alpha on upload`.
 
-- `fix(texture): preserve alpha on upload` requests a patch.
-- `feat(camera): add an orthographic projection` requests a minor release.
-- `feat(renderer)!: remove the legacy resize overload` requests a major release.
+## Publish from your machine
 
-Use `docs`, `test`, `refactor`, `build`, `ci` or `chore` for maintenance.
+Sign in with `npm login` using an account that can publish under `@kaikno`. For each release, use an unpublished version in `package.json`.
+
+```sh
+npm publish --dry-run
+npm publish
+```
+
+Both commands build the library. Review the dry run before publishing publicly to npm.
